@@ -1,13 +1,28 @@
 import type { PlaylistSummary } from "@yeetster/shared";
 import { useState } from "react";
 import { Badge, Button, Input, Panel } from "../components/ui";
-import { DEFAULT_TARGET_CARDS, MAX_TEAMS, MIN_TEAMS, TEAM_COLORS, isDeckSmall, minimumDeckSize } from "../game/rules";
+import {
+  DEFAULT_TARGET_CARDS,
+  MAX_TEAMS,
+  MIN_TEAMS,
+  TEAM_COLORS,
+  isDeckTight,
+  maxReachableTarget,
+  minimumDeckSize,
+} from "../game/rules";
 import type { TeamDraft } from "../game/types";
 
 const DEFAULT_TEAMS: TeamDraft[] = [
   { name: "Team 1", color: TEAM_COLORS[0] },
   { name: "Team 2", color: TEAM_COLORS[1] },
 ];
+const MIN_TARGET = 2;
+const MAX_TARGET = 30;
+
+function parseTarget(text: string): number | null {
+  const n = Number.parseInt(text, 10);
+  return Number.isInteger(n) && n >= MIN_TARGET && n <= MAX_TARGET ? n : null;
+}
 
 export function TeamSetupScreen({
   playlist,
@@ -25,11 +40,24 @@ export function TeamSetupScreen({
   onChangePlaylist: () => void;
 }) {
   const [teams, setTeams] = useState<TeamDraft[]>(lastTeams.length > 0 ? lastTeams : DEFAULT_TEAMS);
-  const [target, setTarget] = useState(DEFAULT_TARGET_CARDS);
+  // Start from a target this playlist can actually support, so small playlists do not open with a warning.
+  const [targetText, setTargetText] = useState(() =>
+    String(Math.max(MIN_TARGET, Math.min(DEFAULT_TARGET_CARDS, maxReachableTarget(songCount, teams.length)))),
+  );
+  const [lastValidTarget, setLastValidTarget] = useState(() => parseTarget(targetText) ?? DEFAULT_TARGET_CARDS);
 
+  const target = parseTarget(targetText);
   const minDeck = minimumDeckSize(teams.length);
   const tooFew = songCount < minDeck;
-  const small = !tooFew && isDeckSmall(songCount, teams.length, target);
+  const maxReachable = maxReachableTarget(songCount, teams.length);
+  const unreachable = !tooFew && target !== null && target > maxReachable;
+  const tight = !tooFew && !unreachable && target !== null && isDeckTight(songCount, teams.length, target);
+
+  const setTarget = (n: number) => {
+    const clamped = Math.min(MAX_TARGET, Math.max(MIN_TARGET, n));
+    setTargetText(String(clamped));
+    setLastValidTarget(clamped);
+  };
 
   const update = (i: number, patch: Partial<TeamDraft>) =>
     setTeams((t) => t.map((team, idx) => (idx === i ? { ...team, ...patch } : team)));
@@ -81,15 +109,32 @@ export function TeamSetupScreen({
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="font-semibold">Cards to win</span>
-            <span className="block text-xs text-neutral-400">First team with this many cards in its timeline wins. The start card counts.</span>
+            <span className="block text-xs text-neutral-400">
+              First team with this many cards in its timeline wins. The start card counts.
+              {!tooFew && (
+                <>
+                  {" "}
+                  With {songCount} songs and {teams.length} team{teams.length === 1 ? "" : "s"}, at most <b className="text-neutral-200">{maxReachable}</b> is reachable.
+                </>
+              )}
+            </span>
           </span>
           <Input
             type="number"
-            min={2}
-            max={30}
-            value={target}
-            onChange={(e) => setTarget(Math.min(30, Math.max(2, Number(e.target.value) || DEFAULT_TARGET_CARDS)))}
-            className="w-24 text-center text-lg font-bold"
+            inputMode="numeric"
+            min={MIN_TARGET}
+            max={MAX_TARGET}
+            value={targetText}
+            onChange={(e) => {
+              setTargetText(e.target.value);
+              const n = parseTarget(e.target.value);
+              if (n !== null) setLastValidTarget(n);
+            }}
+            onBlur={() => {
+              if (target === null) setTargetText(String(lastValidTarget));
+            }}
+            aria-invalid={target === null}
+            className={`w-24 text-center text-lg font-bold ${target === null ? "border-rose-500" : ""}`}
           />
         </label>
         {tooFew && (
@@ -97,14 +142,24 @@ export function TeamSetupScreen({
             Need at least {minDeck} songs for {teams.length} team{teams.length === 1 ? "" : "s"} - choose a bigger playlist.
           </Badge>
         )}
-        {small && (
-          <Badge tone="warning" className="self-start">
-            This playlist is small - the deck may run out before anyone reaches {target} cards.
+        {unreachable && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="warning">
+              Nobody can collect {target} cards from {songCount} songs - the game would end when the deck runs out (most cards wins).
+            </Badge>
+            <Button size="sm" onClick={() => setTarget(maxReachable)}>
+              Use {maxReachable}
+            </Button>
+          </div>
+        )}
+        {tight && (
+          <Badge tone="info" className="self-start">
+            Reachable, but only with mostly right answers - if guesses go badly the deck runs out first and most cards wins.
           </Badge>
         )}
       </Panel>
 
-      <Button variant="primary" size="lg" disabled={tooFew} onClick={() => onStart(teams, target)} className="self-start">
+      <Button variant="primary" size="lg" disabled={tooFew || target === null} onClick={() => target !== null && onStart(teams, target)} className="self-start">
         Start game
       </Button>
     </div>

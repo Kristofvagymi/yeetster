@@ -176,9 +176,10 @@ function JobProgress({ job }: { job: EnrichmentJob }) {
   const pass1Total = Math.max(0, job.total - job.cached);
   const pass1Pct = pass1Total === 0 ? 100 : Math.round((job.pass1Done / pass1Total) * 100);
   const pass2Pct = job.pass2Total === 0 ? 100 : Math.round((job.pass2Done / job.pass2Total) * 100);
+  const cachedPct = job.total === 0 ? 0 : Math.round((job.cached / job.total) * 100);
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
-      <Row label={`Already known: ${job.cached} of ${job.total}`} pct={100} muted />
+      <Row label={`Already known: ${job.cached} of ${job.total}`} pct={cachedPct} muted />
       <Row label={`Looking up years: ${job.pass1Done} / ${pass1Total}`} pct={pass1Pct} />
       {job.pass1Done >= pass1Total && (
         <Row label={`Verifying uncertain songs with web search: ${job.pass2Done} / ${job.pass2Total}`} pct={pass2Pct} />

@@ -59,9 +59,22 @@ export function minimumDeckSize(teamCount: number): number {
   return teamCount + 1;
 }
 
-/** Soft warning threshold from the business rules: teams x target x 1.5. */
-export function isDeckSmall(deckSize: number, teamCount: number, targetCards: number): boolean {
-  return deckSize < teamCount * targetCards * 1.5;
+/**
+ * The largest target any team can reach if every placement is correct.
+ * Each team starts with one card; the remaining `songs - teams` cards are drawn round-robin,
+ * so the leading team gets ceil(draws / teams) of them: floor((songs - 1) / teams) + 1 in total.
+ */
+export function maxReachableTarget(songCount: number, teamCount: number): number {
+  if (teamCount <= 0 || songCount < teamCount) return 0;
+  return Math.floor((songCount - 1) / teamCount) + 1;
+}
+
+/**
+ * Soft warning: reachable, but only with mostly right answers. Assumes roughly two thirds of
+ * placements succeed, i.e. about 1.5 draws per card gained, plus one start card per team.
+ */
+export function isDeckTight(songCount: number, teamCount: number, targetCards: number): boolean {
+  return songCount < teamCount + 1.5 * teamCount * (targetCards - 1);
 }
 
 export interface RankedTeam {

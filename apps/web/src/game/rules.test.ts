@@ -1,7 +1,7 @@
 import type { Song } from "@yeetster/shared";
 import { describe, expect, it } from "vitest";
 import { gameReducer, initialGameState } from "./reducer";
-import { correctSlotRange, isDeckSmall, isPlacementCorrect, minimumDeckSize, rankTeams, shuffle } from "./rules";
+import { correctSlotRange, isDeckTight, isPlacementCorrect, maxReachableTarget, minimumDeckSize, rankTeams, shuffle } from "./rules";
 import type { GameState, Team } from "./types";
 
 function song(year: number, id = `s${year}-${Math.random().toString(36).slice(2, 6)}`): Song {
@@ -49,10 +49,24 @@ describe("correctSlotRange", () => {
 });
 
 describe("deck size helpers", () => {
-  it("computes minimum and warning thresholds", () => {
+  it("hard minimum is one start card per team plus one to play", () => {
     expect(minimumDeckSize(3)).toBe(4);
-    expect(isDeckSmall(20, 2, 10)).toBe(true);
-    expect(isDeckSmall(30, 2, 10)).toBe(false);
+  });
+
+  it("maxReachableTarget: 8 songs, 2 teams -> 4 (6 draws round-robin, leader gets 3 + start card)", () => {
+    expect(maxReachableTarget(8, 2)).toBe(4);
+    expect(maxReachableTarget(8, 1)).toBe(8); // solo: every card can be yours
+    expect(maxReachableTarget(8, 3)).toBe(3); // 5 draws over 3 teams -> leader gets 2 + start
+    expect(maxReachableTarget(100, 2)).toBe(50);
+    expect(maxReachableTarget(1, 2)).toBe(0); // fewer songs than teams
+  });
+
+  it("isDeckTight: 8 songs, 2 teams is comfortable at 3, tight at 4", () => {
+    expect(isDeckTight(8, 2, 2)).toBe(false);
+    expect(isDeckTight(8, 2, 3)).toBe(false);
+    expect(isDeckTight(8, 2, 4)).toBe(true);
+    expect(isDeckTight(30, 2, 10)).toBe(false);
+    expect(isDeckTight(20, 2, 10)).toBe(true);
   });
 });
 

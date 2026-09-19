@@ -102,7 +102,8 @@ Rationale: this is what a Hitster card would print, and it is what players intui
 2. Host sets the **target** (default 10 cards) **(decided)**.
 3. The app checks the deck size:
    - Hard minimum: usable songs >= number of teams + 1 (one start card each plus something to play). Otherwise the game cannot start.
-   - Soft warning when usable songs < teams x target x 1.5: "This playlist is small - the deck may run out before anyone reaches the target."
+   - **Reachable maximum**: with `S` songs and `T` teams, the most cards any team can collect (even with perfect play) is `floor((S - 1) / T) + 1`, because the `S - T` draws are dealt round-robin. The setup screen shows this number, defaults the target to it when the playlist is small, and warns (with a one-click "Use N") when the chosen target is above it. Starting anyway is allowed - the game then ends when the deck runs out and most cards wins.
+   - Soft note when the target is reachable but only with mostly right answers: `S < T + 1.5 x T x (target - 1)` (about two thirds of placements succeeding). Example: 8 songs and 2 teams - target 3 is comfortable, 4 is tight, 5+ is unreachable.
 4. "Start game".
 
 Teams and their names are not persisted anywhere. A new game starts from an empty setup screen (with a convenience "same teams as last game" pre-fill while the page is open **(assumed)**).
