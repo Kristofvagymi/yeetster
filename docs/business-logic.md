@@ -4,7 +4,7 @@ This document defines *what* the game does: concepts, rules, flows and edge-case
 independent of implementation. The implementation approach is in
 [technical-documentation.md](technical-documentation.md).
 
-Rules marked **(decided)** were confirmed by the product owner on 2026-09-19.
+Rules marked **(decided)** were confirmed by the product owner on 2026-09-19 (or on the date given).
 Rules marked **(assumed)** are reasonable defaults that can be changed before implementation.
 
 ---
@@ -32,13 +32,16 @@ Spotify playlist, and using Claude to determine the release year of each song.
 | **Timeline** | A team's ordered row of fixed cards, sorted by year from left (oldest) to right (newest) |
 | **Start card** | The one face-up card each team receives at game start |
 | **Deck** | The shuffled pool of songs not yet drawn |
-| **Discard** | Songs that were drawn and are out of the game (wrong placement or skipped) |
+| **Discard** | Songs that were drawn and are out of the game (wrong placement or rerolled) |
 | **Team** | A named group of players sharing one timeline. Teams exist for a single game only |
 | **Turn** | One team drawing one mystery card, placing it and resolving the result |
 | **Round** | Every team having taken one turn |
 | **Lock** | The team's final commitment to a placement. After Lock the card cannot be moved |
 | **Reveal** | The moment the mystery card shows its title, artist and year, and the result is shown |
-| **Target** | The number of cards (N) a timeline must reach to win **(decided, default 10)** |
+| **Target** | The number of cards (N) a timeline must reach to trigger the final round **(decided, default 10)** |
+| **Final round** | Once a team reaches the target, the current round is finished so every team has had the same number of turns |
+| **Tiebreaker** | Sudden-death rounds between teams tied at the top after the final round; everyone else is eliminated |
+| **Reroll** | Swapping the mystery song for a new one without losing the turn |
 | **Song library** | The persistent cache of all songs ever enriched, with their years and start positions |
 
 ---
@@ -99,7 +102,7 @@ Rationale: this is what a Hitster card would print, and it is what players intui
 ### 4.4 Set up teams
 
 1. Host adds 1 to 8 teams **(assumed range)**, names them (default "Team 1", "Team 2", ...) and each gets an auto-assigned colour. One team is allowed for solo practice; two or more for a real game.
-2. Host sets the **target** (default 10 cards) **(decided)**.
+2. Host sets the **target** (default 10 cards) **(decided)** and the **rerolls per team** (default unlimited; see 5.5).
 3. The app checks the deck size:
    - Hard minimum: usable songs >= number of teams + 1 (one start card each plus something to play). Otherwise the game cannot start.
    - **Reachable maximum**: with `S` songs and `T` teams, the most cards any team can collect (even with perfect play) is `floor((S - 1) / T) + 1`, because the `S - T` draws are dealt round-robin. The setup screen shows this number, defaults the target to it when the playlist is small, and warns (with a one-click "Use N") when the chosen target is above it. Starting anyway is allowed - the game then ends when the deck runs out and most cards wins.
@@ -128,10 +131,15 @@ flowchart LR
   K --> R[Reveal: title, artist, year]
   R -->|correct| S[Card stays, becomes fixed]
   R -->|wrong| X[Card removed to discard]
+  L -->|Reroll| D
   S --> W{Timeline reached target?}
-  W -->|yes| WIN[Game over - team wins]
+  W -->|yes| F[Final round: remaining teams<br/>get their last turn]
   W -->|no| N[Next team]
   X --> N
+  F --> E{Round complete:<br/>one team with most cards?}
+  E -->|yes| WIN[Game over - that team wins]
+  E -->|no| T[Tiebreaker round<br/>between the tied teams]
+  T --> E
 ```
 
 1. **Draw.** The active team's timeline is highlighted. The next song from the deck becomes the mystery card. Nothing that identifies the song is shown: no title, artist, year, album or cover art.
@@ -142,7 +150,7 @@ flowchart LR
 6. **Resolve.**
    - **Correct** - the card stays where it is, turns into a fixed card with its permanent colours, and the team's count goes up by one.
    - **Wrong** - the card is visibly rejected and removed. The song goes to the discard pile and does not return in this game **(assumed)**. The timeline closes the gap. The position where it would have been correct is briefly indicated so players learn.
-7. **Win check.** If the placement was correct and the timeline now has `target` cards, the game ends immediately and this team wins **(assumed: immediate, no finishing the round)**.
+7. **Target check.** If the placement was correct and the timeline now has `target` cards, the game enters its **final round**: it does not end yet. Every team that has not had its turn in this round still plays it, so all teams get the same number of turns **(decided 2026-09-20)**. What happens when the round is complete is described in 5.6 and 5.7.
 8. **Next team.** The host presses "Next team". Music stops. The next team in order becomes active and draws.
 
 ### 5.3 The placement rule
@@ -183,16 +191,41 @@ Years come from Claude and are occasionally wrong. **(decided: years can be over
 
 The signature start can also be corrected (from the song library page), which affects future plays of that song.
 
-### 5.5 Skipping a song **(assumed)**
+### 5.5 Rerolling a song **(decided 2026-09-20)**
 
-If a song cannot be played (Spotify refuses playback, e.g. region-locked or withdrawn), the host presses "Skip song". The song goes to the discard pile and the same team draws a new mystery card. Skipping is a host tool for technical problems, not a game move; there is no limit but it is logged in the turn history shown on screen so it stays honest.
+While listening (before Lock) the active team may press **Reroll**: the mystery song goes to the discard pile and the same team draws a new one - its turn continues. Typical reasons: the song already came up in the last game, or Spotify refuses to play it. Rerolls are logged in the turn history.
+
+The number of rerolls per team per game is set at game setup: **unlimited (default)**, or 0, 1, 2, 3 or 5. With a limit, the remaining count is shown next to the team and on the Reroll button; at 0 the button is disabled. (The earlier "Skip song" host action is folded into Reroll.)
 
 ### 5.6 Game end
 
 The game ends when either:
 
-1. A team reaches the target after a correct placement -> that team **wins**; or
-2. The deck is empty when a team would draw -> the game ends and teams are **ranked by number of cards**. Ties share the rank.
+1. A **round is complete** after a team has reached the target and exactly one team holds the most cards -> that team **wins**; or
+2. A **tiebreaker** (5.7) produces a single leader -> that team **wins**; or
+3. The deck is empty when a team would draw -> the game ends and teams are **ranked by number of cards**. Ties share the rank.
+
+"Round complete" means the last team in turn order (skipping eliminated teams) has played, so every team had the same number of turns.
+
+### 5.7 Tiebreaker **(decided 2026-09-20)**
+
+If, when the final round completes, two or more teams share the highest card count:
+
+1. Every team with fewer cards is **eliminated** - its timeline stays on screen, greyed out, and it takes no more turns.
+2. The tied teams enter a **sudden-death tiebreaker round** in the normal turn order. A full-screen "TIEBREAKER" animation announces it (it dismisses itself after a few seconds; a click dismisses it early). The header shows "Tiebreaker round N".
+3. Each tied team takes one turn. When the tiebreaker round completes, the "most cards" rule is applied again: one leader wins; if several teams are still level (everyone scored, or everyone missed), those teams play another tiebreaker round and anyone who fell behind is eliminated.
+4. Rerolls and year corrections work exactly as in normal turns.
+5. If the deck runs out during a tiebreaker the game ends with the normal ranking (rule 5.6.3).
+
+Examples with target 10:
+
+| Situation at the end of the final round | Outcome |
+|---|---|
+| A 10, B 9, C 8 | A wins |
+| A 10, B 10, C 8 | C eliminated; tiebreaker A vs B |
+| Tiebreaker: A scores (11), B misses (10) | A wins |
+| Tiebreaker: A misses (10), B misses (10) | Another tiebreaker round, A vs B |
+| Tiebreaker: A scores, B scores, C misses (3-way) | C eliminated; A vs B continue |
 
 The game-over screen shows the final timelines of all teams (a nice recap of the songs), the ranking, and offers "Play again with the same songs" (new shuffle, new start cards, same teams) or "Change playlist".
 
@@ -250,6 +283,5 @@ The song library is the persistent memory of the app.
 None blocking. The **(assumed)** items above are the defaults that will be built unless changed; the ones most worth a second look:
 
 1. Wrong cards discarded vs. returned to the deck (default: discarded).
-2. Immediate win vs. finishing the round so every team has equal turns (default: immediate).
-3. Whether a corrected year should retroactively move already-fixed cards (default: no).
-4. Team count range 1-8 and the 45-second minimum track length.
+2. Whether a corrected year should retroactively move already-fixed cards (default: no).
+3. Team count range 1-8 and the 45-second minimum track length.

@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import type { Team, Turn } from "../game/types";
+import type { RoundResolution } from "../game/rules";
+import type { Stage, Team, Turn } from "../game/types";
 import { Badge, Button, Input, Spinner } from "./ui";
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -13,7 +14,10 @@ const SOURCE_LABEL: Record<string, string> = {
 export function RevealPanel({
   turn,
   team,
-  isWinner,
+  teams,
+  stage,
+  targetCards,
+  resolution,
   deckEmpty,
   savingYear,
   onOverrideYear,
@@ -21,7 +25,10 @@ export function RevealPanel({
 }: {
   turn: Turn;
   team: Team;
-  isWinner: boolean;
+  teams: Team[];
+  stage: Stage;
+  targetCards: number;
+  resolution: RoundResolution;
   deckEmpty: boolean;
   savingYear: boolean;
   onOverrideYear: (year: number) => void;
@@ -43,6 +50,37 @@ export function RevealPanel({
   };
 
   const correct = result === "correct";
+  const nameOf = (id: string) => teams.find((t) => t.id === id)?.name ?? "?";
+
+  // Headline, sub-line and button label describe what happens when "Next" is pressed.
+  let headline = correct ? "Correct!" : "Wrong place";
+  let subline: string | null = null;
+  let button = "Next team";
+  if (deckEmpty && resolution.kind === "continue") {
+    button = "Final standings";
+    subline = "That was the last song in the deck.";
+  }
+  if (resolution.kind === "win") {
+    const winner = nameOf(resolution.winnerTeamId);
+    headline = resolution.winnerTeamId === team.id ? `${team.name} wins!` : `${correct ? "Correct" : "Wrong place"} - ${winner} wins the game`;
+    button = "See results";
+  } else if (resolution.kind === "tiebreaker") {
+    headline = `${correct ? "Correct!" : "Wrong place -"} it's a tie!`;
+    subline = `${resolution.contenderIds.map(nameOf).join(" vs ")} go to a sudden-death tiebreaker${
+      resolution.eliminatedIds.length ? `; ${resolution.eliminatedIds.map(nameOf).join(", ")} ${resolution.eliminatedIds.length === 1 ? "is" : "are"} out` : ""
+    }.`;
+    button = "Start tiebreaker";
+  } else if (stage === "lastRound" && !resolution.roundOver) {
+    const pending = teams
+      .filter((t, i) => !t.eliminated && i > teams.findIndex((x) => x.id === team.id))
+      .map((t) => t.name);
+    if (correct && team.timeline.length >= targetCards) {
+      headline = `${team.name} reached ${targetCards}!`;
+    }
+    subline = pending.length ? `${pending.join(" and ")} still get${pending.length === 1 ? "s" : ""} a last turn to catch up.` : null;
+  } else if (stage === "tiebreaker" && !resolution.roundOver) {
+    subline = "Tiebreaker - the round is played to the end, then whoever leads wins.";
+  }
 
   return (
     <motion.div
@@ -61,9 +99,8 @@ export function RevealPanel({
           <div className="h-24 w-24 shrink-0 rounded-xl bg-neutral-800" />
         )}
         <div className="min-w-0 flex-1">
-          <div className={`text-xs font-bold uppercase tracking-widest ${correct ? "text-emerald-300" : "text-rose-300"}`}>
-            {correct ? (isWinner ? `${team.name} wins!` : "Correct!") : "Wrong place"}
-          </div>
+          <div className={`text-xs font-bold uppercase tracking-widest ${correct ? "text-emerald-300" : "text-rose-300"}`}>{headline}</div>
+          {subline && <div className="text-xs text-neutral-300">{subline}</div>}
           <div className="truncate text-xl font-black">{song.title}</div>
           <div className="truncate text-sm text-neutral-300">
             {song.artists.join(", ")} <span className="text-neutral-500">- {song.album}</span>
@@ -106,11 +143,15 @@ export function RevealPanel({
               </>
             )}
           </div>
-          {song.notes && <p className="mt-1 truncate text-xs text-neutral-400" title={song.notes}>{song.notes}</p>}
+          {song.notes && (
+            <p className="mt-1 truncate text-xs text-neutral-400" title={song.notes}>
+              {song.notes}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-2">
           <Button variant={correct ? "success" : "primary"} size="lg" onClick={onNext} autoFocus={!editing}>
-            {isWinner ? "See results" : deckEmpty ? "Final standings" : "Next team"}
+            {button}
           </Button>
         </div>
       </div>

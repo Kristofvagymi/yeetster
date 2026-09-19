@@ -12,9 +12,11 @@ import { useEffect, useState, type Dispatch } from "react";
 import { MysteryCard } from "../components/Card";
 import { PlayerControls } from "../components/PlayerControls";
 import { RevealPanel } from "../components/RevealPanel";
+import { TiebreakerOverlay } from "../components/TiebreakerOverlay";
 import { DraggableMystery, Timeline, parseGapId } from "../components/Timeline";
-import { Button } from "../components/ui";
+import { Badge, Button } from "../components/ui";
 import type { GameAction } from "../game/reducer";
+import { resolveAfterTurn } from "../game/rules";
 import type { GameState, LogEntry } from "../game/types";
 import type { PlayerApi } from "../spotify/usePlayer";
 
@@ -89,10 +91,14 @@ export function BoardScreen({
     dispatch({ type: "NEXT_TEAM" });
   };
 
-  const skip = () => {
+  const reroll = () => {
     void player.pause().catch(() => undefined);
-    dispatch({ type: "SKIP_SONG" });
+    dispatch({ type: "REROLL" });
   };
+  const listening = phase === "listening";
+  const rerollsLeft = team.rerollsLeft;
+  const canReroll = listening && (rerollsLeft === null || rerollsLeft > 0);
+  const resolution = resolveAfterTurn(state.teams, state.activeTeamIndex, state.stage);
 
   const override = async (year: number) => {
     if (!turn) return;
@@ -104,11 +110,25 @@ export function BoardScreen({
     }
   };
 
-  const listening = phase === "listening";
-
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={() => setDragging(true)} onDragEnd={onDragEnd} onDragCancel={() => setDragging(false)}>
       <div className="flex flex-col gap-3 pb-64">
+        {state.stage !== "normal" && (
+          <div className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-100">
+            <span className="text-lg">{state.stage === "tiebreaker" ? "⚡" : "🏁"}</span>
+            {state.stage === "tiebreaker" ? (
+              <>
+                <b>Tiebreaker round {state.tiebreakerRound}</b>
+                <span className="text-amber-200/80">- sudden death between {state.teams.filter((t) => !t.eliminated).map((t) => t.name).join(", ")}.</span>
+              </>
+            ) : (
+              <>
+                <b>Final round</b>
+                <span className="text-amber-200/80">- a team reached {state.config.targetCards} cards; everyone else gets one last turn.</span>
+              </>
+            )}
+          </div>
+        )}
         {state.teams.map((t, i) => (
           <Timeline
             key={t.id}
@@ -130,7 +150,10 @@ export function BoardScreen({
             <RevealPanel
               turn={turn}
               team={team}
-              isWinner={state.winnerTeamId === team.id}
+              teams={state.teams}
+              stage={state.stage}
+              targetCards={state.config.targetCards}
+              resolution={resolution}
               deckEmpty={state.deck.length === 0}
               savingYear={savingYear}
               onOverrideYear={(y) => void override(y)}
@@ -164,8 +187,17 @@ export function BoardScreen({
                   <Button size="sm" onClick={() => move(1)} disabled={!listening || slotIndex === team.timeline.length}>
                     Move right ▶
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={skip} disabled={!listening} title="Only for songs Spotify refuses to play">
-                    Skip song (won't play)
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={reroll}
+                    disabled={!canReroll}
+                    title="Draw a different song and keep your turn - e.g. you heard this one last game, or it will not play"
+                  >
+                    🎲 Reroll song
+                    {rerollsLeft !== null && (
+                      <Badge tone={rerollsLeft > 0 ? "neutral" : "danger"}>{rerollsLeft} left</Badge>
+                    )}
                   </Button>
                   <Button
                     variant="success"
@@ -183,6 +215,8 @@ export function BoardScreen({
         </div>
       </div>
 
+      <TiebreakerOverlay announcement={state.announcement} teams={state.teams} />
+
       <DragOverlay dropAnimation={null}>
         {dragging && turn ? (
           <div className="rotate-3 scale-105">
@@ -199,7 +233,7 @@ function TurnLog({ log }: { log: LogEntry[] }) {
   const tone: Record<LogEntry["kind"], string> = {
     correct: "text-emerald-300",
     wrong: "text-rose-300",
-    skip: "text-amber-300",
+    reroll: "text-amber-300",
     info: "text-neutral-300",
   };
   return (

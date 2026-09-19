@@ -11,10 +11,16 @@ export interface Team extends TeamDraft {
   timeline: Song[];
   /** The face-up card this team started with. */
   startTrackId: string;
+  /** Knocked out at the end of the final round / a tiebreaker round; takes no more turns. */
+  eliminated: boolean;
+  /** Remaining rerolls this game; null = unlimited. */
+  rerollsLeft: number | null;
 }
 
 export interface GameConfig {
   targetCards: number;
+  /** null = unlimited. */
+  rerollsPerTeam: number | null;
 }
 
 export type TurnResult = "correct" | "wrong";
@@ -31,15 +37,32 @@ export interface Turn {
 
 export type Phase = "setup" | "listening" | "locked" | "revealed" | "finished";
 
+/**
+ * normal      - nobody has reached the target yet
+ * lastRound   - someone reached the target; the round is played to the end so every team had equal turns
+ * tiebreaker  - two or more teams tied at the top; sudden-death rounds until one team leads
+ */
+export type Stage = "normal" | "lastRound" | "tiebreaker";
+
 export interface LogEntry {
   id: number;
   teamName: string;
   text: string;
-  kind: "correct" | "wrong" | "skip" | "info";
+  kind: "correct" | "wrong" | "reroll" | "info";
+}
+
+/** A one-shot event for the UI to animate (the overlay auto-dismisses). `id` changes on every new event. */
+export interface Announcement {
+  id: number;
+  kind: "tiebreaker";
+  round: number;
+  contenderIds: string[];
+  eliminatedIds: string[];
 }
 
 export interface GameState {
   phase: Phase;
+  stage: Stage;
   config: GameConfig;
   teams: Team[];
   activeTeamIndex: number;
@@ -47,6 +70,9 @@ export interface GameState {
   discard: Song[];
   turn: Turn | null;
   winnerTeamId?: string;
+  /** Which tiebreaker round is being played (0 = none yet). */
+  tiebreakerRound: number;
+  announcement: Announcement | null;
   log: LogEntry[];
   /** The full song pool the game was started from, kept so "play again" can reshuffle it. */
   songs: Song[];

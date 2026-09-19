@@ -1,14 +1,22 @@
 import type { Song } from "@yeetster/shared";
-import { correctSlotRange, insertAt, isPlacementCorrect, removeAt, shuffle } from "./rules";
+import { correctSlotRange, insertAt, isPlacementCorrect, removeAt, resolveAfterTurn, shuffle } from "./rules";
 import type { GameState, LogEntry, Team, TeamDraft } from "./types";
 
 export type GameAction =
-  | { type: "START_GAME"; songs: Song[]; teams: TeamDraft[]; targetCards: number; rng?: () => number }
+  | {
+      type: "START_GAME";
+      songs: Song[];
+      teams: TeamDraft[];
+      targetCards: number;
+      rerollsPerTeam?: number | null;
+      rng?: () => number;
+    }
   | { type: "MOVE_CARD"; slotIndex: number | null }
   | { type: "LOCK" }
   | { type: "REVEAL_DONE" }
   | { type: "OVERRIDE_YEAR"; year: number }
-  | { type: "SKIP_SONG" }
+  /** Draw a different song and keep the turn (song heard last game, or it will not play). */
+  | { type: "REROLL" }
   | { type: "NEXT_TEAM" }
   | { type: "NEW_GAME" }
   | { type: "UPDATE_TEAM"; teamId: string; name?: string; color?: string }
@@ -17,18 +25,23 @@ export type GameAction =
 
 export const initialGameState: GameState = {
   phase: "setup",
-  config: { targetCards: 10 },
+  stage: "normal",
+  config: { targetCards: 10, rerollsPerTeam: null },
   teams: [],
   activeTeamIndex: 0,
   deck: [],
   discard: [],
   turn: null,
+  tiebreakerRound: 0,
+  announcement: null,
   log: [],
   songs: [],
   lastTeams: [],
 };
 
 let logSeq = 0;
+let announcementSeq = 0;
+
 function log(state: GameState, teamName: string, text: string, kind: LogEntry["kind"]): LogEntry[] {
   return [{ id: ++logSeq, teamName, text, kind }, ...state.log].slice(0, 50);
 }
@@ -43,6 +56,10 @@ function replaceTeam(teams: Team[], next: Team): Team[] {
 
 function songLabel(song: Song): string {
   return `${song.artists.join(", ")} - ${song.title} (${song.year})`;
+}
+
+function names(state: GameState, ids: string[]): string {
+  return ids.map((id) => state.teams.find((t) => t.id === id)?.name ?? "?").join(", ");
 }
 
 /** Draws the next song for the active team, or ends the game when the deck is empty. */
@@ -64,16 +81,31 @@ function drawTurn(state: GameState): GameState {
   };
 }
 
+/** Marks the stage once a team first reaches the target; the round is then played to its end. */
+function afterCardsChanged(state: GameState, team: Team): GameState {
+  if (state.stage === "normal" && team.timeline.length >= state.config.targetCards) {
+    return {
+      ...state,
+      stage: "lastRound",
+      log: log(state, team.name, `reached ${state.config.targetCards} cards - the round is played to the end`, "info"),
+    };
+  }
+  return state;
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "START_GAME": {
       const deck = shuffle(action.songs, action.rng);
+      const rerolls = action.rerollsPerTeam === undefined ? null : action.rerollsPerTeam;
       const teams: Team[] = action.teams.map((draft, i) => ({
         id: `team-${i + 1}-${Math.random().toString(36).slice(2, 8)}`,
         name: draft.name.trim() || `Team ${i + 1}`,
         color: draft.color,
         timeline: [],
         startTrackId: "",
+        eliminated: false,
+        rerollsLeft: rerolls,
       }));
       if (deck.length < teams.length + 1 || teams.length === 0) return state;
       for (const team of teams) {
@@ -84,12 +116,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const started: GameState = {
         ...initialGameState,
         phase: "listening",
-        config: { targetCards: action.targetCards },
+        stage: "normal",
+        config: { targetCards: action.targetCards, rerollsPerTeam: rerolls },
         teams,
         activeTeamIndex: 0,
         deck,
         discard: [],
         turn: null,
+        tiebreakerRound: 0,
+        announcement: null,
         songs: action.songs,
         lastTeams: action.teams,
         log: [],
@@ -123,14 +158,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const { song, slotIndex, result } = state.turn;
       if (result === "correct") {
         const updated: Team = { ...team, timeline: insertAt(team.timeline, slotIndex, song) };
-        const won = updated.timeline.length >= state.config.targetCards;
-        return {
+        const next: GameState = {
           ...state,
           phase: "revealed",
           teams: replaceTeam(state.teams, updated),
-          winnerTeamId: won ? team.id : state.winnerTeamId,
-          log: log(state, team.name, `placed ${songLabel(song)} correctly${won ? " and wins!" : ""}`, "correct"),
+          log: log(state, team.name, `placed ${songLabel(song)} correctly`, "correct"),
         };
+        return afterCardsChanged(next, updated);
       }
       return {
         ...state,
@@ -151,19 +185,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const nowCorrect = isPlacementCorrect(baseline, slotIndex, song.year);
       const timeline = nowCorrect ? insertAt(baseline, slotIndex, song) : baseline;
       const updated: Team = { ...team, timeline };
-      const won = nowCorrect && timeline.length >= state.config.targetCards;
       const discard = nowCorrect
         ? state.discard.filter((s) => s.trackId !== song.trackId)
         : state.discard.some((s) => s.trackId === song.trackId)
           ? state.discard
           : [...state.discard, song];
 
-      return {
+      const next: GameState = {
         ...state,
         teams: replaceTeam(state.teams, updated),
         discard,
         songs: state.songs.map((s) => (s.trackId === song.trackId ? { ...s, year: song.year, yearSource: "manual" } : s)),
-        winnerTeamId: won ? team.id : state.winnerTeamId === team.id && !nowCorrect ? undefined : state.winnerTeamId,
         turn: {
           ...state.turn,
           song,
@@ -177,28 +209,79 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           nowCorrect ? "correct" : "wrong",
         ),
       };
+      return afterCardsChanged(next, updated);
     }
 
-    case "SKIP_SONG": {
+    case "REROLL": {
       if (state.phase !== "listening" || !state.turn) return state;
       const team = activeTeam(state);
-      const skipped: GameState = {
+      if (team.rerollsLeft !== null && team.rerollsLeft <= 0) return state;
+      const updated: Team = { ...team, rerollsLeft: team.rerollsLeft === null ? null : team.rerollsLeft - 1 };
+      const rerolled: GameState = {
         ...state,
+        teams: replaceTeam(state.teams, updated),
         discard: [...state.discard, state.turn.song],
-        log: log(state, team.name, `skipped a song that would not play (${songLabel(state.turn.song)})`, "skip"),
+        log: log(state, team.name, `rerolled ${songLabel(state.turn.song)}`, "reroll"),
       };
-      return drawTurn(skipped);
+      return drawTurn(rerolled);
     }
 
     case "NEXT_TEAM": {
       if (state.phase !== "revealed") return state;
-      if (state.winnerTeamId) return { ...state, phase: "finished", turn: null };
-      const nextIndex = (state.activeTeamIndex + 1) % state.teams.length;
-      return drawTurn({ ...state, activeTeamIndex: nextIndex, turn: null });
+      const resolution = resolveAfterTurn(state.teams, state.activeTeamIndex, state.stage);
+      if (resolution.kind === "win") {
+        return {
+          ...state,
+          phase: "finished",
+          turn: null,
+          winnerTeamId: resolution.winnerTeamId,
+          log: log(state, names(state, [resolution.winnerTeamId]), "wins the game!", "correct"),
+        };
+      }
+      if (resolution.kind === "tiebreaker") {
+        const eliminated = new Set(resolution.eliminatedIds);
+        const round = state.tiebreakerRound + 1;
+        const withEliminations: GameState = {
+          ...state,
+          stage: "tiebreaker",
+          tiebreakerRound: round,
+          teams: state.teams.map((t) => (eliminated.has(t.id) ? { ...t, eliminated: true } : t)),
+          activeTeamIndex: resolution.nextTeamIndex,
+          turn: null,
+          announcement: {
+            id: ++announcementSeq,
+            kind: "tiebreaker",
+            round,
+            contenderIds: resolution.contenderIds,
+            eliminatedIds: resolution.eliminatedIds,
+          },
+          log: log(
+            state,
+            "",
+            `Tiebreaker round ${round}: ${names(state, resolution.contenderIds)}` +
+              (resolution.eliminatedIds.length ? ` - eliminated: ${names(state, resolution.eliminatedIds)}` : ""),
+            "info",
+          ),
+        };
+        return drawTurn(withEliminations);
+      }
+      return drawTurn({ ...state, activeTeamIndex: resolution.nextTeamIndex, turn: null });
     }
 
     case "NEW_GAME":
-      return { ...state, phase: "setup", teams: [], deck: [], discard: [], turn: null, winnerTeamId: undefined, log: [] };
+      return {
+        ...state,
+        phase: "setup",
+        stage: "normal",
+        teams: [],
+        deck: [],
+        discard: [],
+        turn: null,
+        winnerTeamId: undefined,
+        tiebreakerRound: 0,
+        announcement: null,
+        log: [],
+      };
 
     case "UPDATE_TEAM": {
       const team = state.teams.find((t) => t.id === action.teamId);

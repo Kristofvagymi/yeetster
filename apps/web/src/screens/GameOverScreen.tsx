@@ -31,7 +31,11 @@ export function GameOverScreen({
           )}
         </h2>
         <p className="mt-1 text-neutral-400">
-          {winner ? `First to ${state.config.targetCards} cards.` : "Final standings by cards collected."}
+          {winner
+            ? state.tiebreakerRound > 0
+              ? `Won the sudden-death tiebreaker after ${state.tiebreakerRound} round${state.tiebreakerRound === 1 ? "" : "s"} with ${winner.timeline.length} cards.`
+              : `First to ${state.config.targetCards} cards.`
+            : "The deck ran out - final standings by cards collected."}
         </p>
       </motion.div>
 

@@ -77,6 +77,53 @@ export function isDeckTight(songCount: number, teamCount: number, targetCards: n
   return songCount < teamCount + 1.5 * teamCount * (targetCards - 1);
 }
 
+/** Index of the next team that still plays, after `fromIndex` (wrapping). -1 when nobody is left. */
+export function nextActiveIndex(teams: readonly Team[], fromIndex: number): number {
+  for (let k = 1; k <= teams.length; k++) {
+    const i = (fromIndex + k) % teams.length;
+    if (!teams[i].eliminated) return i;
+  }
+  return -1;
+}
+
+export type RoundResolution =
+  | { kind: "continue"; nextTeamIndex: number; roundOver: boolean }
+  | { kind: "win"; winnerTeamId: string }
+  | { kind: "tiebreaker"; contenderIds: string[]; eliminatedIds: string[]; nextTeamIndex: number };
+
+/**
+ * What happens once the current team presses "Next".
+ *
+ * In the normal stage turns simply rotate. Once somebody has reached the target (`lastRound`) or a
+ * tiebreaker is running, the round is still played to its end; when it wraps, the teams with the most
+ * cards continue and everyone else is eliminated. One leader -> that team wins. Several -> a sudden-death
+ * tiebreaker round between them (a team that misses while another scores drops out at the next wrap).
+ */
+export function resolveAfterTurn(
+  teams: readonly Team[],
+  activeTeamIndex: number,
+  stage: "normal" | "lastRound" | "tiebreaker",
+): RoundResolution {
+  const next = nextActiveIndex(teams, activeTeamIndex);
+  const roundOver = next === -1 || next <= activeTeamIndex;
+  if (!roundOver || stage === "normal") {
+    return { kind: "continue", nextTeamIndex: next === -1 ? activeTeamIndex : next, roundOver };
+  }
+
+  const contenders = teams.filter((t) => !t.eliminated);
+  const max = Math.max(...contenders.map((t) => t.timeline.length));
+  const leaders = contenders.filter((t) => t.timeline.length === max);
+  if (leaders.length === 1) return { kind: "win", winnerTeamId: leaders[0].id };
+
+  const leaderIds = new Set(leaders.map((t) => t.id));
+  return {
+    kind: "tiebreaker",
+    contenderIds: leaders.map((t) => t.id),
+    eliminatedIds: contenders.filter((t) => !leaderIds.has(t.id)).map((t) => t.id),
+    nextTeamIndex: teams.findIndex((t) => leaderIds.has(t.id)),
+  };
+}
+
 export interface RankedTeam {
   team: Team;
   rank: number;

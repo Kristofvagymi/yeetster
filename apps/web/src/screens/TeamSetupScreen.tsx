@@ -36,7 +36,7 @@ export function TeamSetupScreen({
   songCount: number;
   unverifiedCount: number;
   lastTeams: TeamDraft[];
-  onStart: (teams: TeamDraft[], targetCards: number) => void;
+  onStart: (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => void;
   onChangePlaylist: () => void;
 }) {
   const [teams, setTeams] = useState<TeamDraft[]>(lastTeams.length > 0 ? lastTeams : DEFAULT_TEAMS);
@@ -45,6 +45,7 @@ export function TeamSetupScreen({
     String(Math.max(MIN_TARGET, Math.min(DEFAULT_TARGET_CARDS, maxReachableTarget(songCount, teams.length)))),
   );
   const [lastValidTarget, setLastValidTarget] = useState(() => parseTarget(targetText) ?? DEFAULT_TARGET_CARDS);
+  const [rerolls, setRerolls] = useState<number | null>(null);
 
   const target = parseTarget(targetText);
   const minDeck = minimumDeckSize(teams.length);
@@ -157,9 +158,30 @@ export function TeamSetupScreen({
             Reachable, but only with mostly right answers - if guesses go badly the deck runs out first and most cards wins.
           </Badge>
         )}
+        <label className="flex items-center justify-between gap-4 border-t border-white/10 pt-3">
+          <span>
+            <span className="font-semibold">Rerolls per team</span>
+            <span className="block text-xs text-neutral-400">
+              A team may swap its mystery song for a new one and keep its turn - handy when a song came up last game.
+            </span>
+          </span>
+          <select
+            value={rerolls === null ? "unlimited" : String(rerolls)}
+            onChange={(e) => setRerolls(e.target.value === "unlimited" ? null : Number(e.target.value))}
+            className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm font-semibold"
+            aria-label="Rerolls per team"
+          >
+            <option value="unlimited">Unlimited</option>
+            <option value="0">None</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="5">5</option>
+          </select>
+        </label>
       </Panel>
 
-      <Button variant="primary" size="lg" disabled={tooFew || target === null} onClick={() => target !== null && onStart(teams, target)} className="self-start">
+      <Button variant="primary" size="lg" disabled={tooFew || target === null} onClick={() => target !== null && onStart(teams, target, rerolls)} className="self-start">
         Start game
       </Button>
     </div>

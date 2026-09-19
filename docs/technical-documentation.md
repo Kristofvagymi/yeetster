@@ -44,9 +44,9 @@ Agreed with the product owner on 2026-09-19:
 2. All team timelines are visible on one shared screen (hot-seat play on one laptop / TV).
 3. A wrongly placed song is discarded for the rest of the game (Hitster rule), not returned to the deck.
 4. The year of a song is the **first release year of that recording by that artist** (covers count as the cover's year; remasters, re-releases and compilations map back to the original release).
-5. The game ends immediately when a team reaches N cards (no "finish the round" rule in v1).
+5. ~~The game ends immediately when a team reaches N cards.~~ Superseded 2026-09-20: the round is played to the end, ties at the top go to a sudden-death tiebreaker (business-logic.md 5.6-5.7).
 6. Year override is available inline on the reveal (re-evaluates the current placement) and in a Library page that lists all cached songs.
-7. A "Skip song" action exists for tracks that fail to play (region-locked, removed); the song is discarded and the same team draws again.
+7. ~~A "Skip song" action exists for tracks that fail to play.~~ Superseded 2026-09-20 by **Reroll**: same mechanics (discard, same team draws again), now a game action with a per-team budget set at setup (default unlimited).
 
 ---
 
@@ -563,11 +563,12 @@ stateDiagram-v2
   dealing --> listening: drawCard
   listening --> listening: play / pause / replay / move card
   listening --> locked: lock
-  listening --> listening: skipSong (draw again)
+  listening --> listening: reroll (discard, draw again, same team)
   locked --> revealed: reveal animation done
   revealed --> revealed: overrideYear (re-evaluate)
-  revealed --> finished: team reached target
-  revealed --> listening: nextTeam (deck not empty)
+  revealed --> listening: nextTeam (round not over, or normal stage)
+  revealed --> listening: nextTeam (round over, tie at top -> tiebreaker round, others eliminated)
+  revealed --> finished: nextTeam (round over, single leader)
   revealed --> finished: nextTeam (deck empty)
   finished --> setup: newGame
 ```
@@ -575,8 +576,8 @@ stateDiagram-v2
 Core types (`packages/shared` or `game/types.ts`):
 
 ```ts
-interface Team { id: string; name: string; color: string; timeline: Song[] }   // sorted by year, non-decreasing
-interface GameConfig { targetCards: number }
+interface Team { id: string; name: string; color: string; timeline: Song[]; startTrackId: string; eliminated: boolean; rerollsLeft: number | null }
+interface GameConfig { targetCards: number; rerollsPerTeam: number | null }   // null = unlimited
 interface Turn {
   teamId: string;
   song: Song;                 // hidden in UI until revealed
@@ -584,7 +585,10 @@ interface Turn {
   result?: "correct" | "wrong";
 }
 interface GameState {
-  phase: "setup" | "dealing" | "listening" | "locked" | "revealed" | "finished";
+  phase: "setup" | "listening" | "locked" | "revealed" | "finished";
+  stage: "normal" | "lastRound" | "tiebreaker";   // see rules.resolveAfterTurn()
+  tiebreakerRound: number;
+  announcement: Announcement | null;               // one-shot UI event (tiebreaker flash)
   config: GameConfig;
   teams: Team[];
   activeTeamIndex: number;
@@ -650,7 +654,7 @@ npm run dev            # concurrently: apps/server (tsx watch, :8888) + apps/web
 | Not Premium | `/auth/status.isPremium=false` -> UI blocks; SDK `account_error` surfaced as a toast if it still happens |
 | Playlist 404 | Message explains private/deleted **or Spotify-editorial playlist in dev mode**, with a hint to copy the tracks into a personal playlist |
 | Playlist has < teams + 1 playable songs | Team setup refuses to start |
-| Track will not play (`playback_error`, region lock) | "Skip song" discards it; same team draws again |
+| Track will not play (`playback_error`, region lock) | "Reroll" discards it; same team draws again |
 | Claude unavailable | Job fails for those batches; tracks get `spotify_fallback`; game is still playable, reveal shows "unverified" |
 | Enrichment interrupted (server restart) | Cache already has partial results; re-running the job only processes the remainder |
 | Spotify 429 | Honour `Retry-After` in the server client; the UI shows "Spotify is rate limiting, retrying..." |
@@ -674,7 +678,7 @@ npm run dev            # concurrently: apps/server (tsx watch, :8888) + apps/web
 ## 14. Future work (explicitly out of v1)
 
 - Persist the running game to `sessionStorage` / resume after refresh.
-- "Finish the round" end-game variant and Hitster-style bonus tokens (guess artist/title).
+- Hitster-style bonus tokens (guess artist/title). (The finish-the-round + tiebreaker end game shipped 2026-09-20.)
 - Normalised `artist|title` secondary cache key so manual fixes carry across duplicate recordings.
 - SQLite instead of CSV if the cache grows past a few thousand rows or multi-process access is needed.
 - Server-sent events instead of polling for enrichment progress.

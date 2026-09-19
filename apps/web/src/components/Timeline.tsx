@@ -170,7 +170,7 @@ export function Timeline({ team, isActive, phase, turn, targetCards, hideWrongCa
     <section
       className={`rounded-2xl border p-3 transition-colors ${
         isActive ? "border-white/25 bg-white/[0.06]" : "border-white/10 bg-white/[0.02]"
-      }`}
+      } ${team.eliminated ? "opacity-50 grayscale" : ""}`}
       aria-label={`${team.name} timeline`}
     >
       <header className="mb-2 flex items-center gap-3">
@@ -179,6 +179,12 @@ export function Timeline({ team, isActive, phase, turn, targetCards, hideWrongCa
         <span className="text-xs text-neutral-400 tabular-nums">
           {team.timeline.length} / {targetCards}
         </span>
+        {team.eliminated && (
+          <span className="rounded-full bg-neutral-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-300">eliminated</span>
+        )}
+        {team.rerollsLeft !== null && !team.eliminated && (
+          <span className="text-[10px] text-neutral-500" title="Rerolls left">🎲 {team.rerollsLeft}</span>
+        )}
         {isActive && phase !== "finished" && (
           <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" style={{ background: `${team.color}33`, color: team.color }}>
             your turn

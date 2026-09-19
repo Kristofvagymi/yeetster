@@ -69,13 +69,19 @@ export default function App() {
     notify(`${loaded.length} songs ready${unverified ? ` (${unverified} with unverified years)` : ""}.`, "success");
   };
 
-  const startGame = (teams: TeamDraft[], targetCards: number) => {
+  const startGame = (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => {
     if (!songs) return;
-    dispatch({ type: "START_GAME", songs, teams, targetCards });
+    dispatch({ type: "START_GAME", songs, teams, targetCards, rerollsPerTeam });
   };
 
   const playAgain = () => {
-    dispatch({ type: "START_GAME", songs: game.songs, teams: game.lastTeams, targetCards: game.config.targetCards });
+    dispatch({
+      type: "START_GAME",
+      songs: game.songs,
+      teams: game.lastTeams,
+      targetCards: game.config.targetCards,
+      rerollsPerTeam: game.config.rerollsPerTeam,
+    });
   };
 
   const changePlaylist = () => {

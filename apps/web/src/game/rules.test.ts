@@ -1,7 +1,16 @@
 import type { Song } from "@yeetster/shared";
 import { describe, expect, it } from "vitest";
 import { gameReducer, initialGameState } from "./reducer";
-import { correctSlotRange, isDeckTight, isPlacementCorrect, maxReachableTarget, minimumDeckSize, rankTeams, shuffle } from "./rules";
+import {
+  correctSlotRange,
+  isDeckTight,
+  isPlacementCorrect,
+  maxReachableTarget,
+  minimumDeckSize,
+  rankTeams,
+  resolveAfterTurn,
+  shuffle,
+} from "./rules";
 import type { GameState, Team } from "./types";
 
 function song(year: number, id = `s${year}-${Math.random().toString(36).slice(2, 6)}`): Song {
@@ -22,6 +31,10 @@ function song(year: number, id = `s${year}-${Math.random().toString(36).slice(2,
     startSource: "claude",
     notes: "",
   };
+}
+
+function team(id: string, years: number[]): Team {
+  return { id, name: id.toUpperCase(), color: "#000", startTrackId: "", eliminated: false, rerollsLeft: null, timeline: years.map((y) => song(y)) };
 }
 
 const timeline = [song(1978), song(1995)];
@@ -72,16 +85,37 @@ describe("deck size helpers", () => {
 
 describe("rankTeams", () => {
   it("shares ranks on ties", () => {
-    const teams: Team[] = [
-      { id: "a", name: "A", color: "#000", startTrackId: "", timeline: [song(1), song(2)] },
-      { id: "b", name: "B", color: "#000", startTrackId: "", timeline: [song(1), song(2), song(3)] },
-      { id: "c", name: "C", color: "#000", startTrackId: "", timeline: [song(1), song(2)] },
-    ];
+    const teams = [team("a", [1, 2]), team("b", [1, 2, 3]), team("c", [1, 2])];
     expect(rankTeams(teams).map((r) => [r.team.id, r.rank])).toEqual([
       ["b", 1],
       ["a", 2],
       ["c", 2],
     ]);
+  });
+});
+
+describe("resolveAfterTurn", () => {
+  const teams = [team("a", [1, 2]), team("b", [1]), team("c", [1, 2])];
+
+  it("just rotates while nobody has reached the target", () => {
+    expect(resolveAfterTurn(teams, 2, "normal")).toEqual({ kind: "continue", nextTeamIndex: 0, roundOver: true });
+    expect(resolveAfterTurn(teams, 0, "lastRound")).toEqual({ kind: "continue", nextTeamIndex: 1, roundOver: false });
+  });
+
+  it("at the wrap of a last round: one leader wins, several go to a tiebreaker, the rest are out", () => {
+    expect(resolveAfterTurn([team("a", [1, 2]), team("b", [1])], 1, "lastRound")).toEqual({ kind: "win", winnerTeamId: "a" });
+    expect(resolveAfterTurn(teams, 2, "lastRound")).toEqual({
+      kind: "tiebreaker",
+      contenderIds: ["a", "c"],
+      eliminatedIds: ["b"],
+      nextTeamIndex: 0,
+    });
+  });
+
+  it("skips eliminated teams when rotating and when deciding the wrap", () => {
+    const withOut = [team("a", [1, 2]), { ...team("b", [1]), eliminated: true }, team("c", [1, 2])];
+    expect(resolveAfterTurn(withOut, 0, "tiebreaker")).toEqual({ kind: "continue", nextTeamIndex: 2, roundOver: false });
+    expect(resolveAfterTurn(withOut, 2, "tiebreaker").kind).toBe("tiebreaker");
   });
 });
 
@@ -98,10 +132,10 @@ describe("shuffle", () => {
   });
 });
 
+// A rng that always returns just under 1 leaves the deck in the given order.
+const noShuffle = () => 0.999999;
+
 describe("gameReducer - a full turn cycle", () => {
-  // Identity rng keeps the deck in the given order: Math.floor(0 * (i+1)) = 0 swaps out[i] with out[0].
-  // Use a rng that always returns just under 1 so no element moves.
-  const noShuffle = () => 0.999999;
   const songs = [song(1990, "start-a"), song(2000, "start-b"), song(1995, "draw-1"), song(1980, "draw-2"), song(2010, "draw-3")];
 
   function start(): GameState {
@@ -172,15 +206,36 @@ describe("gameReducer - a full turn cycle", () => {
     expect(s.discard.map((x) => x.trackId)).toEqual(["draw-1"]);
   });
 
-  it("wins immediately when the target is reached and finishes on NEXT_TEAM", () => {
+  it("reroll discards the song, keeps the turn and respects the budget", () => {
+    let s = gameReducer(initialGameState, {
+      type: "START_GAME",
+      songs,
+      teams: [
+        { name: "A", color: "#f00" },
+        { name: "B", color: "#0f0" },
+      ],
+      targetCards: 3,
+      rerollsPerTeam: 1,
+      rng: noShuffle,
+    });
+    expect(s.teams[0].rerollsLeft).toBe(1);
+    s = gameReducer(s, { type: "REROLL" });
+    expect(s.activeTeamIndex).toBe(0); // still A's turn
+    expect(s.turn?.song.trackId).toBe("draw-2");
+    expect(s.discard.map((x) => x.trackId)).toEqual(["draw-1"]);
+    expect(s.teams[0].rerollsLeft).toBe(0);
+    expect(gameReducer(s, { type: "REROLL" })).toBe(s); // budget exhausted -> no-op
+    expect(start().teams[0].rerollsLeft).toBeNull(); // default is unlimited
+  });
+
+  it("ends by deck exhaustion with shared ranks", () => {
     let s = start();
     s = gameReducer(s, { type: "MOVE_CARD", slotIndex: 1 });
     s = gameReducer(s, { type: "LOCK" });
     s = gameReducer(s, { type: "REVEAL_DONE" }); // A: 1990, 1995
     s = gameReducer(s, { type: "NEXT_TEAM" }); // B draws 1980
-    s = gameReducer(s, { type: "SKIP_SONG" }); // B skips, draws 2010
+    s = gameReducer(s, { type: "REROLL" }); // B rerolls, draws 2010
     expect(s.turn?.song.trackId).toBe("draw-3");
-    expect(s.discard.map((x) => x.trackId)).toEqual(["draw-2"]);
     s = gameReducer(s, { type: "MOVE_CARD", slotIndex: 1 });
     s = gameReducer(s, { type: "LOCK" });
     s = gameReducer(s, { type: "REVEAL_DONE" }); // B: 2000, 2010
@@ -189,21 +244,124 @@ describe("gameReducer - a full turn cycle", () => {
     expect(s.winnerTeamId).toBeUndefined();
     expect(rankTeams(s.teams).map((r) => r.rank)).toEqual([1, 1]);
   });
+});
 
-  it("sets the winner at target and NEXT_TEAM ends the game", () => {
-    const many = [song(1990, "a"), song(2000, "b"), song(1995, "c"), song(1999, "d"), song(1980, "e"), song(2010, "f")];
-    let s = gameReducer(initialGameState, {
-      type: "START_GAME",
-      songs: many,
-      teams: [{ name: "A", color: "#f00" }, { name: "B", color: "#0f0" }],
-      targetCards: 2,
-      rng: noShuffle,
-    });
-    s = gameReducer(s, { type: "MOVE_CARD", slotIndex: 1 });
+describe("gameReducer - end of game: last round and tiebreaker", () => {
+  const drafts = [
+    { name: "A", color: "#f00" },
+    { name: "B", color: "#0f0" },
+    { name: "C", color: "#00f" },
+  ];
+
+  // Start cards are all 1990 and each draw is older than everything before it,
+  // so "correct" is always gap 0 and "wrong" is always the last gap (after 1990).
+  const songs = [
+    song(1990, "sa"),
+    song(1990, "sb"),
+    song(1990, "sc"),
+    song(1958, "d1"),
+    song(1957, "d2"),
+    song(1956, "d3"),
+    song(1955, "d4"),
+    song(1954, "d5"),
+    song(1953, "d6"),
+    song(1952, "d7"),
+    song(1951, "d8"),
+    song(1950, "d9"),
+  ];
+
+  function play(s: GameState, outcome: "correct" | "wrong"): GameState {
+    const t = s.teams[s.activeTeamIndex];
+    const slot = outcome === "correct" ? 0 : t.timeline.length;
+    s = gameReducer(s, { type: "MOVE_CARD", slotIndex: slot });
     s = gameReducer(s, { type: "LOCK" });
     s = gameReducer(s, { type: "REVEAL_DONE" });
+    expect(s.turn?.result).toBe(outcome);
+    return s;
+  }
+
+  const begin = () => gameReducer(initialGameState, { type: "START_GAME", songs, teams: drafts, targetCards: 2, rng: noShuffle });
+
+  it("the round is played to the end and a unique leader wins", () => {
+    let s = begin();
+    s = play(s, "correct"); // A reaches 2
+    expect(s.stage).toBe("lastRound");
+    expect(s.phase).toBe("revealed");
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // B still plays
+    expect(s.phase).toBe("listening");
+    expect(s.activeTeamIndex).toBe(1);
+    s = play(s, "wrong");
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // C still plays
+    expect(s.activeTeamIndex).toBe(2);
+    s = play(s, "wrong");
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // round over: A alone at 2
+    expect(s.phase).toBe("finished");
     expect(s.winnerTeamId).toBe(s.teams[0].id);
+  });
+
+  it("a tie at the target starts a tiebreaker and eliminates the rest", () => {
+    let s = begin();
+    s = play(s, "correct"); // A 2
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "wrong"); // B 1
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "correct"); // C 2
+    expect(resolveAfterTurn(s.teams, s.activeTeamIndex, s.stage).kind).toBe("tiebreaker");
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    expect(s.stage).toBe("tiebreaker");
+    expect(s.tiebreakerRound).toBe(1);
+    expect(s.teams.map((t) => t.eliminated)).toEqual([false, true, false]);
+    expect(s.announcement?.contenderIds).toEqual([s.teams[0].id, s.teams[2].id]);
+    expect(s.announcement?.eliminatedIds).toEqual([s.teams[1].id]);
+    expect(s.activeTeamIndex).toBe(0); // A opens the tiebreaker
+    expect(s.phase).toBe("listening");
+
+    // Tiebreaker round 1: A scores, C misses -> A wins at the wrap.
+    s = play(s, "correct"); // A 3
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    expect(s.activeTeamIndex).toBe(2); // B is skipped
+    s = play(s, "wrong"); // C 2
     s = gameReducer(s, { type: "NEXT_TEAM" });
     expect(s.phase).toBe("finished");
+    expect(s.winnerTeamId).toBe(s.teams[0].id);
+  });
+
+  it("when every contender misses (or scores) the tiebreaker continues with another round", () => {
+    let s = begin();
+    s = play(s, "correct"); // A 2
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "correct"); // B 2
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "correct"); // C 2
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // three-way tiebreaker
+    expect(s.stage).toBe("tiebreaker");
+    expect(s.teams.every((t) => !t.eliminated)).toBe(true);
+
+    s = play(s, "wrong");
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "wrong");
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "wrong");
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // all still tied at 2 -> round 2
+    expect(s.phase).toBe("listening");
+    expect(s.tiebreakerRound).toBe(2);
+    expect(s.announcement?.round).toBe(2);
+
+    s = play(s, "correct"); // A 3
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "correct"); // B 3
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    s = play(s, "wrong"); // C 2
+    s = gameReducer(s, { type: "NEXT_TEAM" }); // C out, A vs B in round 3
+    expect(s.tiebreakerRound).toBe(3);
+    expect(s.teams.map((t) => t.eliminated)).toEqual([false, false, true]);
+  });
+
+  it("a solo game still ends as soon as the target is reached", () => {
+    let s = gameReducer(initialGameState, { type: "START_GAME", songs, teams: [drafts[0]], targetCards: 2, rng: noShuffle });
+    s = play(s, "correct");
+    s = gameReducer(s, { type: "NEXT_TEAM" });
+    expect(s.phase).toBe("finished");
+    expect(s.winnerTeamId).toBe(s.teams[0].id);
   });
 });
