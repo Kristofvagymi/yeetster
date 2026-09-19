@@ -1,0 +1,254 @@
+# Yeetster - Business Logic
+
+This document defines *what* the game does: concepts, rules, flows and edge-case policies,
+independent of implementation. The implementation approach is in
+[technical-documentation.md](technical-documentation.md).
+
+Rules marked **(decided)** were confirmed by the product owner on 2026-09-19.
+Rules marked **(assumed)** are reasonable defaults that can be changed before implementation.
+
+---
+
+## 1. Concept
+
+Yeetster is a hot-seat party game played on one screen. Teams listen to songs from a Spotify
+playlist and place them into their own chronological timeline without knowing the title,
+artist or year. A correctly placed song stays and grows the timeline; a wrong one is lost.
+The first team to build a timeline of N songs wins.
+
+It follows the Hitster board game, replacing the physical cards and QR codes with a
+Spotify playlist, and using Claude to determine the release year of each song.
+
+---
+
+## 2. Glossary
+
+| Term | Meaning |
+|---|---|
+| **Song** | A track from the loaded playlist together with its game year and playback start position |
+| **Year** | The release year used for placement: the year *this recording by this artist* was first released **(assumed)** |
+| **Signature start** | The position in the track where playback begins - ideally the first chorus / hook. A hint, not a rule |
+| **Card** | The visual representation of a song. A card is either **fixed** (placed, face-up, year visible) or the **mystery card** (the song currently being placed; title/artist/year hidden) |
+| **Timeline** | A team's ordered row of fixed cards, sorted by year from left (oldest) to right (newest) |
+| **Start card** | The one face-up card each team receives at game start |
+| **Deck** | The shuffled pool of songs not yet drawn |
+| **Discard** | Songs that were drawn and are out of the game (wrong placement or skipped) |
+| **Team** | A named group of players sharing one timeline. Teams exist for a single game only |
+| **Turn** | One team drawing one mystery card, placing it and resolving the result |
+| **Round** | Every team having taken one turn |
+| **Lock** | The team's final commitment to a placement. After Lock the card cannot be moved |
+| **Reveal** | The moment the mystery card shows its title, artist and year, and the result is shown |
+| **Target** | The number of cards (N) a timeline must reach to win **(decided, default 10)** |
+| **Song library** | The persistent cache of all songs ever enriched, with their years and start positions |
+
+---
+
+## 3. Actors
+
+- **Host** - the person operating the laptop: logs in with their Spotify Premium account, pastes the playlist, creates teams, presses Lock/Next on behalf of the active team, and may correct years.
+- **Teams** - the players. They listen, discuss and decide where the card goes. They do not need Spotify accounts.
+
+There is exactly one Spotify account per app instance (the host's). This account must be Premium; the app refuses to start a game otherwise, because Spotify playback of full tracks in a browser requires Premium.
+
+---
+
+## 4. Before the game
+
+### 4.1 Connect Spotify
+
+1. Host presses "Connect Spotify" and consents on Spotify's page.
+2. The app shows the host's display name and whether the account is Premium.
+3. The login is remembered across restarts of the app until the host logs out.
+
+### 4.2 Load a playlist
+
+1. Host pastes a playlist link (`open.spotify.com/playlist/...`, `spotify:playlist:...` or the bare ID).
+2. The app shows the playlist name, cover and how many tracks are usable.
+3. Not every entry in a playlist is a usable song. The following are **skipped** and reported with a count:
+   - local files (not streamable),
+   - podcast episodes,
+   - tracks that were removed from Spotify,
+   - tracks shorter than 45 seconds **(assumed threshold)**,
+   - duplicate entries of the same track.
+4. Spotify's own editorial playlists ("Today's Top Hits", "This Is ...", Daily Mixes) cannot be read by this app. The host sees a message explaining this and suggesting to copy those tracks into a personal playlist first.
+
+### 4.3 Prepare songs (year lookup)
+
+Every usable song needs a year and a signature start. This happens once per song, before the game, and is stored in the song library for good.
+
+1. Songs already in the library are used as-is (no lookup, no cost, instant).
+2. New songs are sent to Claude in batches. Claude returns, per song: the year, a confidence (high / medium / low), a suggested start position, and a one-line note (e.g. "2011 remaster of a 1975 single").
+3. Songs Claude marks as **low confidence** (or cannot date) get a second, more thorough lookup where Claude verifies the year using web search **(decided)**.
+4. If a lookup fails entirely (service down), the song falls back to the year of the Spotify album and is flagged **unverified**. It remains playable; the flag is visible on reveal so the host can correct it.
+5. The host sees a progress indicator and a final summary: usable songs, skipped (by reason), unverified.
+
+Which year is "the year" **(assumed)**:
+
+| Situation | Year used |
+|---|---|
+| Original studio release | Its release year |
+| Single released before the album | The single's year |
+| Remaster / deluxe / anniversary edition | Year of the original release |
+| Greatest-hits or other compilation | Year of the original release |
+| Cover version by a different artist | Year of the cover |
+| Live version | Year that live recording was released |
+| Feature / remix credited as a distinct recording | Year of that recording |
+
+Rationale: this is what a Hitster card would print, and it is what players intuitively argue about ("this song is from the 80s!").
+
+### 4.4 Set up teams
+
+1. Host adds 1 to 8 teams **(assumed range)**, names them (default "Team 1", "Team 2", ...) and each gets an auto-assigned colour. One team is allowed for solo practice; two or more for a real game.
+2. Host sets the **target** (default 10 cards) **(decided)**.
+3. The app checks the deck size:
+   - Hard minimum: usable songs >= number of teams + 1 (one start card each plus something to play). Otherwise the game cannot start.
+   - Soft warning when usable songs < teams x target x 1.5: "This playlist is small - the deck may run out before anyone reaches the target."
+4. "Start game".
+
+Teams and their names are not persisted anywhere. A new game starts from an empty setup screen (with a convenience "same teams as last game" pre-fill while the page is open **(assumed)**).
+
+---
+
+## 5. The game
+
+### 5.1 Dealing
+
+1. All usable songs are shuffled once into the deck. Song order is random **(decided)**.
+2. Each team draws one song from the deck as its **start card**. It is placed face-up in the team's timeline with its year visible. The start card counts towards the target.
+3. Team order is the order in which teams were created. Team 1 goes first.
+
+### 5.2 A turn
+
+```mermaid
+flowchart LR
+  D[Draw mystery card] --> L[Listen & discuss<br/>play / pause / replay]
+  L --> P[Drag card into a gap<br/>of own timeline]
+  P --> K[Lock]
+  K --> R[Reveal: title, artist, year]
+  R -->|correct| S[Card stays, becomes fixed]
+  R -->|wrong| X[Card removed to discard]
+  S --> W{Timeline reached target?}
+  W -->|yes| WIN[Game over - team wins]
+  W -->|no| N[Next team]
+  X --> N
+```
+
+1. **Draw.** The active team's timeline is highlighted. The next song from the deck becomes the mystery card. Nothing that identifies the song is shown: no title, artist, year, album or cover art.
+2. **Listen.** Pressing Play starts the song at its signature start. The team may pause, resume and replay from the signature start as often as they like; there is no time limit **(decided)**. The other teams may listen too - it is a party game - but only the active team places.
+3. **Place.** The mystery card is dragged into one of the gaps of the active team's timeline: before the first card, between any two cards, or after the last card. It can be moved between gaps freely until Lock. It cannot be dropped into another team's timeline.
+4. **Lock.** Available only once the card sits in a gap. Lock is final: the card can no longer be moved.
+5. **Reveal.** The card flips and shows cover art, title, artist and year. The result is evaluated immediately.
+6. **Resolve.**
+   - **Correct** - the card stays where it is, turns into a fixed card with its permanent colours, and the team's count goes up by one.
+   - **Wrong** - the card is visibly rejected and removed. The song goes to the discard pile and does not return in this game **(assumed)**. The timeline closes the gap. The position where it would have been correct is briefly indicated so players learn.
+7. **Win check.** If the placement was correct and the timeline now has `target` cards, the game ends immediately and this team wins **(assumed: immediate, no finishing the round)**.
+8. **Next team.** The host presses "Next team". Music stops. The next team in order becomes active and draws.
+
+### 5.3 The placement rule
+
+A card with year `Y` placed between a left neighbour `L` and a right neighbour `R` is correct when:
+
+- `L.year <= Y` (or there is no left neighbour), **and**
+- `Y <= R.year` (or there is no right neighbour).
+
+Consequences:
+
+- **Equal years are always accepted.** If the timeline holds a 1984 card and the mystery card is from 1984, placing it directly left *or* right of that card is correct.
+- Because every card in a timeline was placed correctly, a timeline is always sorted oldest to newest, so only the two neighbours need checking.
+- A wrong placement never modifies the timeline.
+
+Examples (timeline years shown, `[?]` is the mystery card):
+
+| Timeline before | Mystery year | Placed as | Result |
+|---|---|---|---|
+| 1978, 1995 | 1985 | 1978, [?], 1995 | correct |
+| 1978, 1995 | 1985 | [?], 1978, 1995 | wrong |
+| 1978, 1995 | 1995 | 1978, [?], 1995 | correct (equal year) |
+| 1978, 1995 | 1995 | 1978, 1995, [?] | correct (equal year) |
+| 2003 | 1960 | [?], 2003 | correct |
+| (only start card 1990) | 2015 | 1990, [?] | correct |
+
+### 5.4 Correcting a year during the reveal
+
+Years come from Claude and are occasionally wrong. **(decided: years can be overwritten and the overwrite is saved)**
+
+1. On the reveal, the host may press "Wrong year?" and enter the correct year.
+2. The correction is saved to the song library immediately and permanently. Future games (and future lookups) use the corrected year; automatic lookups never overwrite a manual correction.
+3. The current placement is **re-evaluated with the corrected year** before the turn ends:
+   - wrong -> correct: the card is reinstated and stays; the win check runs again;
+   - correct -> wrong: the card is removed;
+   - no change: nothing happens.
+4. Corrections apply only to the mystery card of the current turn. Cards already fixed in a timeline are not retroactively moved, even if their year is corrected later in the library; the timeline is what the players saw.
+
+The signature start can also be corrected (from the song library page), which affects future plays of that song.
+
+### 5.5 Skipping a song **(assumed)**
+
+If a song cannot be played (Spotify refuses playback, e.g. region-locked or withdrawn), the host presses "Skip song". The song goes to the discard pile and the same team draws a new mystery card. Skipping is a host tool for technical problems, not a game move; there is no limit but it is logged in the turn history shown on screen so it stays honest.
+
+### 5.6 Game end
+
+The game ends when either:
+
+1. A team reaches the target after a correct placement -> that team **wins**; or
+2. The deck is empty when a team would draw -> the game ends and teams are **ranked by number of cards**. Ties share the rank.
+
+The game-over screen shows the final timelines of all teams (a nice recap of the songs), the ranking, and offers "Play again with the same songs" (new shuffle, new start cards, same teams) or "Change playlist".
+
+---
+
+## 6. Information hiding
+
+During a turn the following are hidden for the mystery card: title, artist, album, cover art, year, track duration and current playback position (a progress bar without numbers is fine). All of these are shown on reveal.
+
+Fixed cards always show year, title and artist; cover art is shown small.
+
+This is a hot-seat game on a shared screen; hiding is a UI concern, not a security one.
+
+---
+
+## 7. Song library (cache) behaviour
+
+The song library is the persistent memory of the app.
+
+| Rule | Behaviour |
+|---|---|
+| Identity | One entry per Spotify track. The same recording appearing as two different Spotify tracks (album vs. compilation) is two entries **(assumed for v1)** |
+| Creation | An entry is created the first time a song is prepared for a game |
+| Sources | Each year is tagged with where it came from: Claude (knowledge), Claude with web verification, manual correction, or Spotify fallback (unverified) |
+| Manual wins | A manually corrected year or start is never changed by automatic lookups |
+| Re-verify | The host can trigger a fresh lookup for all unverified songs from the library page |
+| Editing | The library page lists every song with year, confidence, source, start position (seconds) and note. Year and start are editable inline |
+| Portability | The library is a single CSV file; it can be backed up, shared with a friend, or edited in a spreadsheet while the app is stopped |
+
+---
+
+## 8. Team and turn housekeeping
+
+- Team order is fixed for the game. There is no skipping of teams.
+- A team's name and colour can be edited during the game from the scoreboard (cosmetic, no rule effect) **(assumed)**.
+- Removing a team mid-game is not supported; start a new game instead.
+- The scoreboard always shows, for every team: name, colour, current card count and the target.
+- A short turn log ("Team A placed 1987 - correct", "Team B skipped a song") is visible on the board for the current game only.
+
+---
+
+## 9. Non-goals for version 1
+
+- Hitster tokens / bonus actions (guess artist and title for extra tokens, stealing a placement).
+- Multiple devices (each team on their own phone).
+- Saving or resuming games; player accounts; statistics across games.
+- Using the host's Spotify account on behalf of other people or sharing the app over the network.
+- Songs from anything other than a Spotify playlist (albums, artist pages, search).
+- Precise, beat-accurate signature starts. The start position is a best guess plus a manual override.
+
+---
+
+## 10. Open questions
+
+None blocking. The **(assumed)** items above are the defaults that will be built unless changed; the ones most worth a second look:
+
+1. Wrong cards discarded vs. returned to the deck (default: discarded).
+2. Immediate win vs. finishing the round so every team has equal turns (default: immediate).
+3. Whether a corrected year should retroactively move already-fixed cards (default: no).
+4. Team count range 1-8 and the 45-second minimum track length.

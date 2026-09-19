@@ -1,0 +1,20 @@
+{
+  "name": "yeetster",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @yeetster/server\" \"npm run dev -w @yeetster/web\"",
+    "build": "npm run build -w @yeetster/web",
+    "start": "npm run start -w @yeetster/server",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.9.2"
+  }
+}
