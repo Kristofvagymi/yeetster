@@ -312,13 +312,13 @@ flowchart TD
 
 | Setting | Value | Reason |
 |---|---|---|
-| Model | `claude-opus-5` | Best recall for release years; cost per playlist is cents (see 7.7) |
-| Thinking | default (adaptive, on by default for Opus 5) | Helps with remaster / compilation disambiguation |
-| `output_config.effort` | `medium` for pass 1, `high` for pass 2 | Pass 1 is recall; pass 2 is verification with tools. Tune with a small eval set of known years if needed |
+| Model | `claude-sonnet-5` for both passes (`CLAUDE_MODEL_PASS1` / `CLAUDE_MODEL_PASS2`) | Both passes are lookup-shaped work; Sonnet 5 is ~2.5x cheaper per token than Opus 5 with no practical accuracy loss here. Set `claude-opus-5` if recall ever disappoints |
+| Thinking | adaptive (default) | Helps with remaster / compilation disambiguation |
+| `output_config.effort` | `low` for pass 1, `medium` for pass 2 (`CLAUDE_EFFORT_PASS*`) | Output/thinking tokens are the expensive part of pass 1; pass 2 needs a little more judgement to weigh sources |
 | `max_tokens` | 16000 | Non-streaming default; a 20-track batch produces ~1.5k output tokens |
 | `maxRetries` (client) | 3 | SDK retries 429 / 5xx / connection errors with backoff |
 | Structured output | `output_config.format: zodOutputFormat(schema)` via `client.messages.parse()` | Schema-validated JSON, no prompt-side parsing |
-| Web search (pass 2 only) | `{ type: "web_search_20260209", name: "web_search", max_uses: 3 }` | Dynamic-filtering variant supported by Opus 5 |
+| Web search (pass 2 only) | `{ type: "web_search_20260209", name: "web_search", max_uses: 2 }` (`WEB_SEARCH_MAX_USES`) | Dynamic-filtering variant. Each search is billed and its results dominate pass-2 input tokens, so the prompt asks for one targeted query and a second only if inconclusive |
 
 ### 7.3 Output schema (`claude/schema.ts`)
 
@@ -471,8 +471,12 @@ When `status === "done"`, `GET /api/playlists/:id/songs` returns the fully enric
 
 ### 7.7 Cost (order of magnitude, Anthropic list prices)
 
-- Pass 1: ~1.5k input + ~1.5k output tokens per 20-track batch at $5 / $25 per MTok, plus thinking -> roughly $0.05 per batch, **~$0.25 per 100 new tracks**.
-- Pass 2: per low-confidence track, 1-3 web searches (billed per search; check the current pricing page) plus a few thousand tokens of search results -> roughly $0.03-0.08 per track. At a 15% low-confidence rate, **~$0.50-1.20 per 100 new tracks**.
+The job reports real usage (`EnrichmentJob.usage`: input/output tokens, web searches, a USD estimate) and the UI shows it when preparation finishes - trust that over these estimates.
+
+- **Pass 1** is cheap: a 20-track batch is ~1.5k input + ~1-2k output tokens. On Sonnet 5 at low effort that is well under a cent per batch - **a few cents per 100 new tracks**.
+- **Pass 2 is the cost driver.** Each verified track costs its searches (billed per search, ~$0.01 each) plus the search-result text that lands in the context (thousands of input tokens per search). Budget **~$0.02-0.05 per verified track on Sonnet 5**, roughly 2.5x that on Opus.
+- The share of tracks that reach pass 2 depends on the repertoire: mainstream English-language pop is mostly high-confidence; niche or non-English catalogues (e.g. Hungarian rock) can send half the playlist to pass 2. A 300-track Hungarian playlist is therefore ~$3-6 on Sonnet, not cents.
+- Levers, in order: model (Sonnet vs Opus, 2.5x), `WEB_SEARCH_MAX_USES` (linear in pass-2 cost), and the Message Batches API (50% off tokens, asynchronous - see Future work).
 - Everything is cached after the first run; repeat loads of the same playlist cost nothing.
 
 ---
@@ -674,6 +678,7 @@ npm run dev            # concurrently: apps/server (tsx watch, :8888) + apps/web
 - Normalised `artist|title` secondary cache key so manual fixes carry across duplicate recordings.
 - SQLite instead of CSV if the cache grows past a few thousand rows or multi-process access is needed.
 - Server-sent events instead of polling for enrichment progress.
+- **Message Batches API** for enrichment: 50% off all tokens, but asynchronous (most batches finish within an hour, up to 24 h). Would be an opt-in "prepare in the background" mode: submit pass 1 (and pass 2) as batches, persist the batch IDs under `data/` so a server restart can resume, poll every minute. Right for preparing a big playlist the day before, wrong for paste-and-play.
 - Hosted deployment (HTTPS redirect URI, real sessions, per-user token storage, Spotify extended quota mode).
 - Mobile companion view (each team on its phone) - would need shared game state on the server.
 

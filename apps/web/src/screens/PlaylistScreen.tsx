@@ -186,6 +186,13 @@ function JobProgress({ job }: { job: EnrichmentJob }) {
       )}
       {job.failed > 0 && <p className="text-xs text-amber-300">{job.failed} songs could not be looked up and will use Spotify's album year.</p>}
       {job.status === "failed" && <p className="text-xs text-rose-300">{job.error}</p>}
+      {(job.usage.inputTokens > 0 || job.usage.webSearches > 0) && (
+        <p className="text-[11px] text-neutral-500">
+          Claude usage: {formatTokens(job.usage.inputTokens)} in / {formatTokens(job.usage.outputTokens)} out, {job.usage.webSearches} web
+          {job.usage.webSearches === 1 ? " search" : " searches"} - roughly ${job.usage.estimatedUsd.toFixed(2)} ({job.models.pass1}
+          {job.models.pass2 !== job.models.pass1 ? ` / ${job.models.pass2}` : ""})
+        </p>
+      )}
     </div>
   );
 }
@@ -202,4 +209,8 @@ function Row({ label, pct, muted = false }: { label: string; pct: number; muted?
       </div>
     </div>
   );
+}
+
+function formatTokens(n: number): string {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }

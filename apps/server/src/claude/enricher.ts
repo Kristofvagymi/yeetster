@@ -5,9 +5,41 @@ import { config } from "../config.js";
 import { PASS1_SYSTEM, PASS2_SYSTEM } from "./prompts.js";
 import { BatchEnrichment, TrackEnrichment, type PromptTrack } from "./schema.js";
 
-const MODEL = "claude-opus-5";
 const MIN_TAIL_MS = 20_000; // never start so late that fewer than 20 s remain
 const MIN_YEAR = 1900;
+
+/** Token usage of one call, normalised so the job can add it up. */
+export interface CallUsage {
+  inputTokens: number;
+  outputTokens: number;
+  webSearches: number;
+}
+
+function usageOf(response: { usage: Anthropic.Usage }): CallUsage {
+  const u = response.usage;
+  return {
+    inputTokens: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
+    outputTokens: u.output_tokens,
+    webSearches: u.server_tool_use?.web_search_requests ?? 0,
+  };
+}
+
+// List prices per million tokens, used only for the on-screen estimate. Unknown models fall back to Sonnet pricing.
+const PRICE_PER_MTOK: Record<string, { input: number; output: number }> = {
+  "claude-opus-5": { input: 5, output: 25 },
+  "claude-sonnet-5": { input: 2, output: 10 },
+  "claude-haiku-4-5": { input: 1, output: 5 },
+};
+const WEB_SEARCH_USD_PER_SEARCH = 0.01;
+
+export function estimateUsd(model: string, usage: CallUsage): number {
+  const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK["claude-sonnet-5"];
+  return (
+    (usage.inputTokens / 1_000_000) * price.input +
+    (usage.outputTokens / 1_000_000) * price.output +
+    usage.webSearches * WEB_SEARCH_USD_PER_SEARCH
+  );
+}
 
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
@@ -28,35 +60,40 @@ export function toPromptShape(tracks: PlaylistTrack[]): PromptTrack[] {
 }
 
 /** Pass 1: knowledge only, one call for a whole batch. */
-export async function enrichBatch(tracks: PlaylistTrack[]): Promise<TrackEnrichment[]> {
+export async function enrichBatch(tracks: PlaylistTrack[]): Promise<{ results: TrackEnrichment[]; usage: CallUsage }> {
   const response = await getClient().messages.parse({
-    model: MODEL,
+    model: config.CLAUDE_MODEL_PASS1,
     max_tokens: 16000,
     system: PASS1_SYSTEM,
-    output_config: { effort: "medium", format: zodOutputFormat(BatchEnrichment) },
+    output_config: { effort: config.CLAUDE_EFFORT_PASS1, format: zodOutputFormat(BatchEnrichment) },
     messages: [{ role: "user", content: JSON.stringify({ tracks: toPromptShape(tracks) }) }],
   });
   if (!response.parsed_output) {
     throw new Error(`Unparseable enrichment response (stop_reason=${response.stop_reason})`);
   }
-  return response.parsed_output.results;
+  return { results: response.parsed_output.results, usage: usageOf(response) };
 }
 
 /** Pass 2: one track, verified with web search. */
-export async function verifyTrack(track: PlaylistTrack): Promise<TrackEnrichment> {
+export async function verifyTrack(track: PlaylistTrack): Promise<{ result: TrackEnrichment; usage: CallUsage }> {
   const messages: Anthropic.MessageParam[] = [
     { role: "user", content: JSON.stringify({ track: toPromptShape([track])[0] }) },
   ];
+  const usage: CallUsage = { inputTokens: 0, outputTokens: 0, webSearches: 0 };
   // The server-side search loop can pause after its iteration cap; resume by echoing the turn back.
   for (let resumes = 0; resumes < 3; resumes++) {
     const response = await getClient().messages.parse({
-      model: MODEL,
+      model: config.CLAUDE_MODEL_PASS2,
       max_tokens: 16000,
       system: PASS2_SYSTEM,
-      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 }],
-      output_config: { effort: "high", format: zodOutputFormat(TrackEnrichment) },
+      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: config.WEB_SEARCH_MAX_USES }],
+      output_config: { effort: config.CLAUDE_EFFORT_PASS2, format: zodOutputFormat(TrackEnrichment) },
       messages,
     });
+    const u = usageOf(response);
+    usage.inputTokens += u.inputTokens;
+    usage.outputTokens += u.outputTokens;
+    usage.webSearches += u.webSearches;
     if (response.stop_reason === "pause_turn") {
       messages.push({ role: "assistant", content: response.content });
       continue;
@@ -64,7 +101,7 @@ export async function verifyTrack(track: PlaylistTrack): Promise<TrackEnrichment
     if (!response.parsed_output) {
       throw new Error(`Unparseable verification response (stop_reason=${response.stop_reason})`);
     }
-    return response.parsed_output;
+    return { result: response.parsed_output, usage };
   }
   throw new Error("Verification did not finish after repeated pause_turn responses");
 }

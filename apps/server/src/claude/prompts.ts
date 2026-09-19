@@ -30,7 +30,9 @@ Return exactly one result per input track, keyed by track_id.`;
 
 export const PASS2_SYSTEM = `${PASS1_SYSTEM}
 
-You have a web_search tool. Use it (up to 3 searches) to verify the original
-release year of this specific recording. Prefer discographies, label/catalogue
-listings, Wikipedia single/album pages and Discogs. Report the verified year and
-set year_confidence according to how well the sources agree.`;
+You have a web_search tool. Use it sparingly to verify the original release year
+of this specific recording: start with ONE targeted query such as
+"<artist> <title> single release year" or "<artist> <title> discogs", and search
+a second time only if the first result is inconclusive. Prefer discographies,
+label/catalogue listings, Wikipedia single/album pages and Discogs. Report the
+verified year and set year_confidence according to how well the sources agree.`;

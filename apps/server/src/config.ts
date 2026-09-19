@@ -19,6 +19,13 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8888),
   WEB_ORIGIN: z.string().url().default("http://127.0.0.1:5173"),
   DATA_DIR: z.string().default(path.join(repoRoot, "data")),
+  // Sonnet 5 is plenty for "what year was this recording released"; switch to claude-opus-5 if accuracy ever disappoints.
+  CLAUDE_MODEL_PASS1: z.string().min(1).default("claude-sonnet-5"),
+  CLAUDE_MODEL_PASS2: z.string().min(1).default("claude-sonnet-5"),
+  CLAUDE_EFFORT_PASS1: z.enum(["low", "medium", "high"]).default("low"),
+  CLAUDE_EFFORT_PASS2: z.enum(["low", "medium", "high"]).default("medium"),
+  // Web search is billed per search and its results are the bulk of pass-2 input tokens - keep this small.
+  WEB_SEARCH_MAX_USES: z.coerce.number().int().min(1).max(5).default(2),
   ENRICH_BATCH_SIZE: z.coerce.number().int().min(1).max(50).default(20),
   ENRICH_PASS1_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(3),
   ENRICH_PASS2_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),

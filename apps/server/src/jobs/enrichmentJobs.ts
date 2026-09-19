@@ -5,10 +5,12 @@ import {
   classifyClaudeError,
   describeError,
   enrichBatch,
+  estimateUsd,
   fallbackRecord,
   needsVerification,
   toSongRecord,
   verifyTrack,
+  type CallUsage,
 } from "../claude/enricher.js";
 import type { TrackEnrichment } from "../claude/schema.js";
 import { config } from "../config.js";
@@ -26,6 +28,13 @@ async function runPool<T>(items: T[], concurrency: number, worker: (item: T) => 
     }
   });
   await Promise.all(runners);
+}
+
+function addUsage(job: EnrichmentJob, model: string, usage: CallUsage): void {
+  job.usage.inputTokens += usage.inputTokens;
+  job.usage.outputTokens += usage.outputTokens;
+  job.usage.webSearches += usage.webSearches;
+  job.usage.estimatedUsd += estimateUsd(model, usage);
 }
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -69,6 +78,8 @@ export class EnrichmentJobs {
       pass2Total: 0,
       pass2Done: 0,
       failed: 0,
+      usage: { inputTokens: 0, outputTokens: 0, webSearches: 0, estimatedUsd: 0 },
+      models: { pass1: config.CLAUDE_MODEL_PASS1, pass2: config.CLAUDE_MODEL_PASS2 },
     };
     this.jobs.set(job.id, job);
     this.runningByPlaylist.set(playlist.id, job.id);
@@ -94,7 +105,7 @@ export class EnrichmentJobs {
 
     await runPool(chunk(todo, config.ENRICH_BATCH_SIZE), config.ENRICH_PASS1_CONCURRENCY, async (batch) => {
       if (fatal) return;
-      const results = await this.pass1Batch(batch);
+      const results = await this.pass1Batch(batch, job);
       if (results === "auth") {
         fatal = "Claude rejected the API key (ANTHROPIC_API_KEY). Fix .env and restart the server.";
         return;
@@ -122,7 +133,8 @@ export class EnrichmentJobs {
     job.pass2Total = toVerify.length;
     await runPool(toVerify, config.ENRICH_PASS2_CONCURRENCY, async (track) => {
       try {
-        const result = await verifyTrack(track);
+        const { result, usage } = await verifyTrack(track);
+        addUsage(job, config.CLAUDE_MODEL_PASS2, usage);
         this.cache.upsertFromEnrichment(toSongRecord(track, result, "claude_web"));
       } catch (err) {
         // Keep the provisional pass-1 record; it is already flagged low confidence.
@@ -134,7 +146,7 @@ export class EnrichmentJobs {
   }
 
   /** Runs one pass-1 batch, retrying missing tracks individually. Returns "auth" on an unrecoverable key error. */
-  private async pass1Batch(batch: PlaylistTrack[]): Promise<Map<string, TrackEnrichment> | "auth"> {
+  private async pass1Batch(batch: PlaylistTrack[], job: EnrichmentJob): Promise<Map<string, TrackEnrichment> | "auth"> {
     const results = new Map<string, TrackEnrichment>();
     const wanted = new Set(batch.map((t) => t.trackId));
 
@@ -142,7 +154,9 @@ export class EnrichmentJobs {
       let rateLimitedOnce = false;
       for (;;) {
         try {
-          for (const r of await enrichBatch(tracks)) {
+          const { results: batchResults, usage } = await enrichBatch(tracks);
+          addUsage(job, config.CLAUDE_MODEL_PASS1, usage);
+          for (const r of batchResults) {
             if (wanted.has(r.track_id) && !results.has(r.track_id)) results.set(r.track_id, r);
           }
           return "ok";

@@ -61,6 +61,14 @@ export interface PlaylistSummary {
   skipped: SkipReason[];
 }
 
+export interface EnrichmentUsage {
+  inputTokens: number;
+  outputTokens: number;
+  webSearches: number;
+  /** Rough USD estimate from list prices of the configured models; informational only. */
+  estimatedUsd: number;
+}
+
 export interface EnrichmentJob {
   id: string;
   playlistId: string;
@@ -71,6 +79,8 @@ export interface EnrichmentJob {
   pass2Total: number;
   pass2Done: number;
   failed: number;
+  usage: EnrichmentUsage;
+  models: { pass1: string; pass2: string };
   error?: string;
 }
 

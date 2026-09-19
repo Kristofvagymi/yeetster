@@ -40,6 +40,9 @@ Production-style single port: `npm run build` then `npm start` and open http://1
 | `PORT` | no | `8888` | Server port |
 | `WEB_ORIGIN` | no | `http://127.0.0.1:5173` | Where the browser is sent after login |
 | `DATA_DIR` | no | `./data` | Location of `songs.csv` and the Spotify token file |
+| `CLAUDE_MODEL_PASS1` / `CLAUDE_MODEL_PASS2` | no | `claude-sonnet-5` | Model for the year lookup / the web-search verification (`claude-opus-5` for maximum recall) |
+| `CLAUDE_EFFORT_PASS1` / `CLAUDE_EFFORT_PASS2` | no | `low` / `medium` | Thinking effort per pass |
+| `WEB_SEARCH_MAX_USES` | no | `2` | Searches allowed per verified track - the main cost driver |
 | `ENRICH_BATCH_SIZE` | no | `20` | Tracks per Claude call |
 | `ENRICH_PASS1_CONCURRENCY` / `ENRICH_PASS2_CONCURRENCY` | no | `3` / `2` | Parallel Claude calls |
 | `MIN_TRACK_DURATION_MS` | no | `45000` | Shorter tracks are skipped |
