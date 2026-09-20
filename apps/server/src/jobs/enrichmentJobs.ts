@@ -2,8 +2,10 @@ import crypto from "node:crypto";
 import type { EnrichmentJob, PlaylistSummary, PlaylistTrack } from "@yeetster/shared";
 import type { SongCache } from "../cache/songCache.js";
 import {
+  addUsage,
   classifyClaudeError,
   describeError,
+  emptyUsage,
   enrichBatch,
   estimateUsd,
   fallbackRecord,
@@ -30,10 +32,8 @@ async function runPool<T>(items: T[], concurrency: number, worker: (item: T) => 
   await Promise.all(runners);
 }
 
-function addUsage(job: EnrichmentJob, model: string, usage: CallUsage): void {
-  job.usage.inputTokens += usage.inputTokens;
-  job.usage.outputTokens += usage.outputTokens;
-  job.usage.webSearches += usage.webSearches;
+function addJobUsage(job: EnrichmentJob, model: string, usage: CallUsage): void {
+  addUsage(job.usage, usage);
   job.usage.estimatedUsd += estimateUsd(model, usage);
 }
 
@@ -78,7 +78,7 @@ export class EnrichmentJobs {
       pass2Total: 0,
       pass2Done: 0,
       failed: 0,
-      usage: { inputTokens: 0, outputTokens: 0, webSearches: 0, estimatedUsd: 0 },
+      usage: { ...emptyUsage(), estimatedUsd: 0 },
       models: { pass1: config.CLAUDE_MODEL_PASS1, pass2: config.CLAUDE_MODEL_PASS2 },
     };
     this.jobs.set(job.id, job);
@@ -134,7 +134,7 @@ export class EnrichmentJobs {
     await runPool(toVerify, config.ENRICH_PASS2_CONCURRENCY, async (track) => {
       try {
         const { result, usage } = await verifyTrack(track);
-        addUsage(job, config.CLAUDE_MODEL_PASS2, usage);
+        addJobUsage(job, config.CLAUDE_MODEL_PASS2, usage);
         this.cache.upsertFromEnrichment(toSongRecord(track, result, "claude_web"));
       } catch (err) {
         // Keep the provisional pass-1 record; it is already flagged low confidence.
@@ -155,7 +155,7 @@ export class EnrichmentJobs {
       for (;;) {
         try {
           const { results: batchResults, usage } = await enrichBatch(tracks);
-          addUsage(job, config.CLAUDE_MODEL_PASS1, usage);
+          addJobUsage(job, config.CLAUDE_MODEL_PASS1, usage);
           for (const r of batchResults) {
             if (wanted.has(r.track_id) && !results.has(r.track_id)) results.set(r.track_id, r);
           }

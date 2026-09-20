@@ -62,8 +62,13 @@ export interface PlaylistSummary {
 }
 
 export interface EnrichmentUsage {
+  /** Whole prompt size; includes the cached parts below. */
   inputTokens: number;
   outputTokens: number;
+  /** Part of inputTokens served from the prompt cache (system prompt, web-search results between loop iterations). */
+  cacheReadInputTokens: number;
+  /** Part of inputTokens written to the prompt cache. */
+  cacheCreationInputTokens: number;
   webSearches: number;
   /** Rough USD estimate from list prices of the configured models; informational only. */
   estimatedUsd: number;

@@ -188,7 +188,9 @@ function JobProgress({ job }: { job: EnrichmentJob }) {
       {job.status === "failed" && <p className="text-xs text-rose-300">{job.error}</p>}
       {(job.usage.inputTokens > 0 || job.usage.webSearches > 0) && (
         <p className="text-[11px] text-neutral-500">
-          Claude usage: {formatTokens(job.usage.inputTokens)} in / {formatTokens(job.usage.outputTokens)} out, {job.usage.webSearches} web
+          Claude usage: {formatTokens(job.usage.inputTokens)} in
+          {job.usage.cacheReadInputTokens > 0 ? ` (${formatTokens(job.usage.cacheReadInputTokens)} from cache)` : ""} /{" "}
+          {formatTokens(job.usage.outputTokens)} out, {job.usage.webSearches} web
           {job.usage.webSearches === 1 ? " search" : " searches"} - roughly ${job.usage.estimatedUsd.toFixed(2)} ({job.models.pass1}
           {job.models.pass2 !== job.models.pass1 ? ` / ${job.models.pass2}` : ""})
         </p>

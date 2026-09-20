@@ -10,16 +10,37 @@ const MIN_YEAR = 1900;
 
 /** Token usage of one call, normalised so the job can add it up. */
 export interface CallUsage {
+  /** Whole prompt: uncached tokens + cache reads + cache writes. */
   inputTokens: number;
   outputTokens: number;
+  /** Part of inputTokens served from the prompt cache (billed at 10%). */
+  cacheReadInputTokens: number;
+  /** Part of inputTokens written to the prompt cache (billed at 125%). */
+  cacheCreationInputTokens: number;
   webSearches: number;
 }
 
-function usageOf(response: { usage: Anthropic.Usage }): CallUsage {
+export function emptyUsage(): CallUsage {
+  return { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, webSearches: 0 };
+}
+
+export function addUsage(into: CallUsage, add: CallUsage): void {
+  into.inputTokens += add.inputTokens;
+  into.outputTokens += add.outputTokens;
+  into.cacheReadInputTokens += add.cacheReadInputTokens;
+  into.cacheCreationInputTokens += add.cacheCreationInputTokens;
+  into.webSearches += add.webSearches;
+}
+
+export function usageOf(response: { usage: Anthropic.Usage }): CallUsage {
   const u = response.usage;
+  const cacheRead = u.cache_read_input_tokens ?? 0;
+  const cacheCreation = u.cache_creation_input_tokens ?? 0;
   return {
-    inputTokens: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
+    inputTokens: u.input_tokens + cacheRead + cacheCreation,
     outputTokens: u.output_tokens,
+    cacheReadInputTokens: cacheRead,
+    cacheCreationInputTokens: cacheCreation,
     webSearches: u.server_tool_use?.web_search_requests ?? 0,
   };
 }
@@ -31,11 +52,19 @@ const PRICE_PER_MTOK: Record<string, { input: number; output: number }> = {
   "claude-haiku-4-5": { input: 1, output: 5 },
 };
 const WEB_SEARCH_USD_PER_SEARCH = 0.01;
+// Prompt-cache reads cost 10% of the input price; 5-minute cache writes cost 125%.
+const CACHE_READ_PRICE_FACTOR = 0.1;
+const CACHE_WRITE_PRICE_FACTOR = 1.25;
 
 export function estimateUsd(model: string, usage: CallUsage): number {
   const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK["claude-sonnet-5"];
+  const uncachedInput = usage.inputTokens - usage.cacheReadInputTokens - usage.cacheCreationInputTokens;
+  const billableInput =
+    uncachedInput +
+    usage.cacheReadInputTokens * CACHE_READ_PRICE_FACTOR +
+    usage.cacheCreationInputTokens * CACHE_WRITE_PRICE_FACTOR;
   return (
-    (usage.inputTokens / 1_000_000) * price.input +
+    (billableInput / 1_000_000) * price.input +
     (usage.outputTokens / 1_000_000) * price.output +
     usage.webSearches * WEB_SEARCH_USD_PER_SEARCH
   );
@@ -46,6 +75,17 @@ function getClient(): Anthropic {
   client ??= new Anthropic({ apiKey: config.ANTHROPIC_API_KEY, maxRetries: 3 });
   return client;
 }
+
+// A breakpoint on the system prompt caches tools + system for every call of a pass. It matters most in pass 2:
+// once a request carries any cache_control marker, the API also caches each web-search result before the next
+// iteration of its server-side search loop (and across pause_turn resumes), so the search results - the bulk of
+// pass-2 input - are read from cache instead of being re-processed. Calls within a job are seconds apart, so the
+// default 5-minute TTL is enough; the 1-hour TTL would only double the write price.
+function cachedSystem(text: string): Anthropic.TextBlockParam[] {
+  return [{ type: "text", text, cache_control: { type: "ephemeral" } }];
+}
+const PASS1_SYSTEM_BLOCKS = cachedSystem(PASS1_SYSTEM);
+const PASS2_SYSTEM_BLOCKS = cachedSystem(PASS2_SYSTEM);
 
 export function toPromptShape(tracks: PlaylistTrack[]): PromptTrack[] {
   return tracks.map((t) => ({
@@ -64,7 +104,7 @@ export async function enrichBatch(tracks: PlaylistTrack[]): Promise<{ results: T
   const response = await getClient().messages.parse({
     model: config.CLAUDE_MODEL_PASS1,
     max_tokens: 16000,
-    system: PASS1_SYSTEM,
+    system: PASS1_SYSTEM_BLOCKS,
     output_config: { effort: config.CLAUDE_EFFORT_PASS1, format: zodOutputFormat(BatchEnrichment) },
     messages: [{ role: "user", content: JSON.stringify({ tracks: toPromptShape(tracks) }) }],
   });
@@ -79,21 +119,18 @@ export async function verifyTrack(track: PlaylistTrack): Promise<{ result: Track
   const messages: Anthropic.MessageParam[] = [
     { role: "user", content: JSON.stringify({ track: toPromptShape([track])[0] }) },
   ];
-  const usage: CallUsage = { inputTokens: 0, outputTokens: 0, webSearches: 0 };
+  const usage = emptyUsage();
   // The server-side search loop can pause after its iteration cap; resume by echoing the turn back.
   for (let resumes = 0; resumes < 3; resumes++) {
     const response = await getClient().messages.parse({
       model: config.CLAUDE_MODEL_PASS2,
       max_tokens: 16000,
-      system: PASS2_SYSTEM,
+      system: PASS2_SYSTEM_BLOCKS,
       tools: [{ type: "web_search_20260209", name: "web_search", max_uses: config.WEB_SEARCH_MAX_USES }],
       output_config: { effort: config.CLAUDE_EFFORT_PASS2, format: zodOutputFormat(TrackEnrichment) },
       messages,
     });
-    const u = usageOf(response);
-    usage.inputTokens += u.inputTokens;
-    usage.outputTokens += u.outputTokens;
-    usage.webSearches += u.webSearches;
+    addUsage(usage, usageOf(response));
     if (response.stop_reason === "pause_turn") {
       messages.push({ role: "assistant", content: response.content });
       continue;

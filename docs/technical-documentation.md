@@ -319,6 +319,7 @@ flowchart TD
 | `maxRetries` (client) | 3 | SDK retries 429 / 5xx / connection errors with backoff |
 | Structured output | `output_config.format: zodOutputFormat(schema)` via `client.messages.parse()` | Schema-validated JSON, no prompt-side parsing |
 | Web search (pass 2 only) | `{ type: "web_search_20260209", name: "web_search", max_uses: 2 }` (`WEB_SEARCH_MAX_USES`) | Dynamic-filtering variant. Each search is billed and its results dominate pass-2 input tokens, so the prompt asks for one targeted query and a second only if inconclusive |
+| Prompt caching | `system: [{ type: "text", text, cache_control: { type: "ephemeral" } }]` on both passes (5-minute TTL) | Caches tools + system prompt across the calls of a pass. The real win is in pass 2: a request that carries any `cache_control` marker makes the API cache each web-search result before the next iteration of its server-side loop (and across `pause_turn` resumes), so the search results are read at 10% price instead of being re-processed per iteration. Calls within a job are seconds apart, so the 1-hour TTL would only double the write price |
 
 ### 7.3 Output schema (`claude/schema.ts`)
 
@@ -402,11 +403,15 @@ import { PASS1_SYSTEM, PASS2_SYSTEM } from "./prompts";
 
 const client = new Anthropic({ maxRetries: 3 }); // reads ANTHROPIC_API_KEY
 
+// cache_control on the system prompt: caches tools + system, and (pass 2) enables the automatic
+// cache breakpoints the API inserts after each server-tool result inside its search loop.
+const cached = (text: string) => [{ type: "text", text, cache_control: { type: "ephemeral" } }];
+
 export async function enrichBatch(tracks: PlaylistTrack[]) {
   const response = await client.messages.parse({
     model: "claude-opus-5",
     max_tokens: 16000,
-    system: PASS1_SYSTEM,
+    system: cached(PASS1_SYSTEM),
     output_config: { effort: "medium", format: zodOutputFormat(BatchEnrichment) },
     messages: [{ role: "user", content: JSON.stringify({ tracks: toPromptShape(tracks) }) }],
   });
@@ -422,7 +427,7 @@ export async function verifyTrack(track: PlaylistTrack) {
     const response = await client.messages.parse({
       model: "claude-opus-5",
       max_tokens: 16000,
-      system: PASS2_SYSTEM,
+      system: cached(PASS2_SYSTEM),
       tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 }],
       output_config: { effort: "high", format: zodOutputFormat(TrackEnrichment) },
       messages,
@@ -446,7 +451,7 @@ Implementation notes:
 - Match results back to inputs by `track_id`, never by array position. Any input missing from the output is retried once individually, then falls back to `spotify_fallback`.
 - Error handling chain: `Anthropic.RateLimitError` (already retried by the SDK - if it still surfaces, pause the job 30 s and resume), `Anthropic.AuthenticationError` (fail the job with a config error), `Anthropic.APIError` (mark the batch failed, continue with other batches), network errors (same as API error).
 - Optional hardening: Opus 5 supports server-side refusal fallbacks (`betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"` on `client.beta.messages`). Refusals are not a realistic outcome for song metadata, so v1 does not enable it; if ever needed it means moving the call to the beta namespace and parsing the text block manually.
-- Prompt caching is not worth setting up: the stable prefix (system prompt) is a few hundred tokens, below the minimum cacheable size.
+- Prompt caching: the system prompt alone (~600 tokens, plus the schema the structured-output feature injects into the system prompt) is around the minimum cacheable prefix (1024 tokens on Sonnet 5, 512 on Opus 5), so the system-prompt cache itself saves little and may silently not be created on Sonnet - that costs nothing. The marker is still required because the API only auto-caches server-tool results within the search loop when the request already has a `cache_control` marker; that is where pass-2 input tokens go. Verify with `EnrichmentJob.usage.cacheReadInputTokens` (shown in the UI as "from cache"): if it stays 0 across a job with pass-2 tracks, something is silently invalidating the prefix (prompts must stay byte-identical - see `claude/prompts.ts`).
 
 ### 7.6 Enrichment job and progress
 
@@ -463,6 +468,8 @@ interface EnrichmentJob {
   pass2Total: number;     // low-confidence tracks queued for web search
   pass2Done: number;
   failed: number;         // tracks that ended up with spotify_fallback
+  usage: EnrichmentUsage; // input/output tokens (input includes the cacheRead/cacheCreation parts), web searches, USD estimate
+  models: { pass1: string; pass2: string };
   error?: string;
 }
 ```
@@ -471,10 +478,10 @@ When `status === "done"`, `GET /api/playlists/:id/songs` returns the fully enric
 
 ### 7.7 Cost (order of magnitude, Anthropic list prices)
 
-The job reports real usage (`EnrichmentJob.usage`: input/output tokens, web searches, a USD estimate) and the UI shows it when preparation finishes - trust that over these estimates.
+The job reports real usage (`EnrichmentJob.usage`: input/output tokens with the cached share broken out, web searches, a USD estimate that prices cache reads at 10% and cache writes at 125% of the input price) and the UI shows it when preparation finishes - trust that over these estimates.
 
 - **Pass 1** is cheap: a 20-track batch is ~1.5k input + ~1-2k output tokens. On Sonnet 5 at low effort that is well under a cent per batch - **a few cents per 100 new tracks**.
-- **Pass 2 is the cost driver.** Each verified track costs its searches (billed per search, ~$0.01 each) plus the search-result text that lands in the context (thousands of input tokens per search). Budget **~$0.02-0.05 per verified track on Sonnet 5**, roughly 2.5x that on Opus.
+- **Pass 2 is the cost driver.** Each verified track costs its searches (billed per search, ~$0.01 each) plus the search-result text that lands in the context (thousands of input tokens per search). Budget **~$0.02-0.05 per verified track on Sonnet 5**, roughly 2.5x that on Opus. Prompt caching (7.2) trims the token part: search results from earlier loop iterations are re-read at 10% price rather than re-processed at full price on every iteration.
 - The share of tracks that reach pass 2 depends on the repertoire: mainstream English-language pop is mostly high-confidence; niche or non-English catalogues (e.g. Hungarian rock) can send half the playlist to pass 2. A 300-track Hungarian playlist is therefore ~$3-6 on Sonnet, not cents.
 - Levers, in order: model (Sonnet vs Opus, 2.5x), `WEB_SEARCH_MAX_USES` (linear in pass-2 cost), and the Message Batches API (50% off tokens, asynchronous - see Future work).
 - Everything is cached after the first run; repeat loads of the same playlist cost nothing.
