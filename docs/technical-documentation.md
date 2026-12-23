@@ -130,6 +130,7 @@ yeetster/
     src/
       api/                     # typed fetch wrappers for /api/*
       spotify/usePlayer.ts     # Web Playback SDK hook
+      spotify/fade.ts          # volume ramps for the song-to-song fade (autoplay)
       game/                    # types.ts, rules.ts (pure), reducer.ts, deck.ts
       components/              # Card, Timeline, CurrentCard, PlayerControls, RevealOverlay, TeamSetup, Library
       screens/                 # Login, PlaylistLoad, TeamSetup, Board, GameOver, Library
@@ -279,6 +280,14 @@ Quirks to handle:
 - Replay = call play again with the same `positionMs` (or `player.seek(startMs)` + `resume()` if the same track is loaded - cheaper, no Web API call).
 - The SDK player is a normal Spotify Connect device; if the user opens the Spotify desktop app it can steal playback. Not a problem for a local game, just visible in the UI.
 - iOS Safari is unreliable with the SDK; document desktop browsers as supported.
+
+Song-to-song fade (autoplay, business-logic.md 5.2 step 8). A real crossfade is impossible: the SDK is one player and the account streams one track at a time. `usePlayer` therefore offers `fadeTo(uri, positionMs)` and `fadeOut()`, built on `spotify/fade.ts`:
+
+1. Ramp the SDK volume of the current song to 0 (`FADE_OUT_MS`, 700 ms); a paused song is just muted.
+2. Register a `player_state_changed` waiter, then start the new track the normal way (`PUT /api/player/play`). The Web API answers before audio arrives, so the fade-in waits for a state with the new URI, `paused: false` and `loading: false` (gives up after `TRACK_START_TIMEOUT_MS`).
+3. Ramp back up to the slider volume (`FADE_IN_MS`, 1200 ms). Levels follow `fadeLevel` (square-root interpolation, so loudness changes evenly), and every step re-reads the slider value, which a fade never changes.
+
+Each fade takes a generation number; a newer fade or a manual Play / Pause / Resume bumps it, and the running fade stops at its next step. The interrupting control restores the volume itself - after the switch for Play, so the old song does not jump back to full volume first. If the new track fails to start, the faded-out song is paused before the volume is restored.
 
 ---
 
@@ -558,7 +567,7 @@ Errors use `{ error: { code, message, details? } }` with codes such as `NOT_LOGG
 
 1. **Login** - "Connect Spotify" button; after callback shows display name and Premium status. Blocks with a message if not Premium.
 2. **Load playlist** - paste box, resolve, show playlist name/cover/track count, "Prepare songs" starts enrichment; progress bar with pass-1 / pass-2 counters and a summary (playable, skipped, unverified). Below it, after an "or", the **Yeetbox** panel (`YeetboxPanel`): it loads `GET /songs/deck` on mount to show the counts, and loads it again on "Play Yeetbox" so a library re-check that has finished in the meantime is included. It is disabled while a playlist is being prepared or when the deck would be empty.
-3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), warning if the deck is small (see business rules). "Start game". The header line names the song source (`SongSource` in `songSource.ts`: a playlist name or Yeetbox); "Change songs" goes back to screen 2.
+3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), rerolls per team, the "Autoplay next song" switch (default off), warning if the deck is small (see business rules). "Start game". The header line names the song source (`SongSource` in `songSource.ts`: a playlist name or Yeetbox); "Change songs" goes back to screen 2.
 4. **Board** - all team timelines stacked vertically, active team highlighted; the current mystery card with player controls; Lock button; reveal overlay; "Next team". Scoreboard in the header.
 5. **Game over** - ranking, "Play again (same songs)" and "Change songs".
 6. **Library** - table of cached songs with inline editing of year and start (seconds), filters for source/confidence, "Re-enrich unverified".
@@ -588,7 +597,7 @@ Core types (`packages/shared` or `game/types.ts`):
 
 ```ts
 interface Team { id: string; name: string; color: string; timeline: Song[]; startTrackId: string; eliminated: boolean; rerollsLeft: number | null }
-interface GameConfig { targetCards: number; rerollsPerTeam: number | null }   // null = unlimited
+interface GameConfig { targetCards: number; rerollsPerTeam: number | null; autoplayNext: boolean }   // rerolls: null = unlimited
 interface Turn {
   teamId: string;
   song: Song;                 // hidden in UI until revealed
@@ -638,7 +647,7 @@ On Lock:
 
 ### 10.6 Player controls
 
-Play (from `startMs`), Pause/Resume, Replay (seek to `startMs`), volume slider, a thin progress bar without timestamps to keep the UI clean. Music keeps playing through the reveal; "Next team" pauses it.
+Play (from `startMs`), Pause/Resume, Replay (seek to `startMs`), volume slider, a thin progress bar without timestamps to keep the UI clean. Music keeps playing through the reveal; "Next team" pauses it. With `config.autoplayNext`, `BoardScreen` instead sets a pending flag, and an effect calls `player.fadeTo()` for the newly drawn song once `NEXT_TEAM` has produced it (so the song comes from the reducer, not from peeking at the deck); when the press ends the game it calls `player.fadeOut()`. Rerolls still pause.
 
 ---
 

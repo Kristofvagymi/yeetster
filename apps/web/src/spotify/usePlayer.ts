@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "../api/client";
+import { FADE_IN_MS, FADE_OUT_MS, TRACK_START_TIMEOUT_MS, rampVolume } from "./fade";
 
 const SDK_URL = "https://sdk.scdn.co/spotify-player.js";
 
@@ -20,6 +21,10 @@ export interface PlayerState {
 
 export interface PlayerApi extends PlayerState {
   play: (uri: string, positionMs: number) => Promise<void>;
+  /** Fades the current song out (if one is playing), starts `uri` at `positionMs` and fades it in. */
+  fadeTo: (uri: string, positionMs: number) => Promise<void>;
+  /** Fades the current song out and pauses. */
+  fadeOut: () => Promise<void>;
   pause: () => Promise<void>;
   resume: () => Promise<void>;
   seek: (positionMs: number) => Promise<void>;
@@ -69,6 +74,14 @@ export function usePlayer(enabled: boolean): PlayerApi {
   const activatedRef = useRef(false);
   // Position is only reported on state changes; extrapolate between them for the progress bar.
   const clockRef = useRef<{ position: number; at: number; paused: boolean }>({ position: 0, at: 0, paused: true });
+  /** The volume slider's value. A fade scales the real player volume relative to it and never changes it. */
+  const volumeRef = useRef(initialState.volume);
+  /** Bumped by every fade and every manual Play / Pause / Resume; a running fade stops once it no longer matches. */
+  const fadeGenRef = useRef(0);
+  /** True while a fade holds the player volume below the slider value. */
+  const fadedRef = useRef(false);
+  /** One-off listeners for `player_state_changed` (used to wait until a new song is audible). */
+  const stateWaitersRef = useRef(new Set<(ps: Spotify.PlaybackState) => void>());
 
   useEffect(() => {
     if (!enabled) return;
@@ -98,6 +111,7 @@ export function usePlayer(enabled: boolean): PlayerApi {
         });
         player.addListener("player_state_changed", (ps) => {
           if (!ps) return;
+          for (const waiter of [...stateWaitersRef.current]) waiter(ps);
           clockRef.current = { position: ps.position, at: Date.now(), paused: ps.paused };
           setState((s) => ({
             ...s,
@@ -132,6 +146,9 @@ export function usePlayer(enabled: boolean): PlayerApi {
 
     return () => {
       cancelled = true;
+      fadeGenRef.current++;
+      fadedRef.current = false;
+      volumeRef.current = initialState.volume;
       playerRef.current?.disconnect();
       playerRef.current = null;
       setState(initialState);
@@ -159,7 +176,8 @@ export function usePlayer(enabled: boolean): PlayerApi {
     }
   }, []);
 
-  const play = useCallback(
+  /** Starts `uri` at `positionMs` on this device. Leaves the volume alone. */
+  const startTrack = useCallback(
     async (uri: string, positionMs: number) => {
       const player = playerRef.current;
       if (!player || !state.deviceId) throw new Error("The Spotify player is not ready yet.");
@@ -176,22 +194,143 @@ export function usePlayer(enabled: boolean): PlayerApi {
     [state.deviceId, activate],
   );
 
-  const pause = useCallback(async () => {
-    await playerRef.current?.pause();
+  // --- Fades. Each fade takes a new generation; whoever bumps the generation owns the volume from then on.
+
+  const beginFade = useCallback(() => {
+    fadedRef.current = true;
+    return ++fadeGenRef.current;
   }, []);
+
+  /** Stops a running fade. Returns whether one was holding the volume down, so the caller can restore it at the right moment. */
+  const cancelFade = useCallback(() => {
+    fadeGenRef.current++;
+    return fadedRef.current;
+  }, []);
+
+  const restoreVolume = useCallback(async () => {
+    fadedRef.current = false;
+    await playerRef.current?.setVolume(volumeRef.current).catch(() => undefined);
+  }, []);
+
+  const ramp = useCallback(
+    (gen: number, from: number, to: number, ms: number) =>
+      rampVolume({
+        from,
+        to,
+        ms,
+        baseVolume: () => volumeRef.current,
+        stillCurrent: () => fadeGenRef.current === gen && playerRef.current !== null,
+        setVolume: async (v) => {
+          await playerRef.current?.setVolume(v).catch(() => undefined);
+        },
+      }),
+    [],
+  );
+
+  /**
+   * Resolves once the SDK reports `uri` playing and loaded - the Web API answers `play` before the
+   * audio is there, and fading in too early would make the song start loud. Gives up after a timeout.
+   */
+  const waitUntilAudible = useCallback(
+    (uri: string) =>
+      new Promise<void>((resolve) => {
+        const waiters = stateWaitersRef.current;
+        const finish = () => {
+          window.clearTimeout(timer);
+          waiters.delete(check);
+          resolve();
+        };
+        const check = (ps: Spotify.PlaybackState) => {
+          if (!ps.paused && !ps.loading && requestedUri(ps.track_window?.current_track) === uri) finish();
+        };
+        const timer = window.setTimeout(finish, TRACK_START_TIMEOUT_MS);
+        waiters.add(check);
+      }),
+    [],
+  );
+
+  const fadeTo = useCallback(
+    async (uri: string, positionMs: number) => {
+      const player = playerRef.current;
+      if (!player || !state.deviceId) throw new Error("The Spotify player is not ready yet.");
+      void activate(); // now, while the click that led here still counts as a user gesture
+      const gen = beginFade();
+      const isCurrent = () => fadeGenRef.current === gen;
+      try {
+        const now = await player.getCurrentState();
+        if (now && !now.paused) {
+          if (!(await ramp(gen, 1, 0, FADE_OUT_MS))) return;
+        } else {
+          await player.setVolume(0);
+        }
+        if (!isCurrent()) return;
+        const audible = waitUntilAudible(uri); // listen before asking, so the state event cannot slip past
+        await startTrack(uri, positionMs);
+        await audible;
+        if (isCurrent()) await ramp(gen, 0, 1, FADE_IN_MS);
+      } catch (err) {
+        // The old song is still running at volume 0; stop it before the volume comes back.
+        if (isCurrent()) await player.pause().catch(() => undefined);
+        throw err;
+      } finally {
+        if (isCurrent()) await restoreVolume();
+      }
+    },
+    [state.deviceId, activate, beginFade, ramp, waitUntilAudible, startTrack, restoreVolume],
+  );
+
+  const fadeOut = useCallback(async () => {
+    const player = playerRef.current;
+    if (!player) return;
+    const gen = beginFade();
+    const isCurrent = () => fadeGenRef.current === gen;
+    try {
+      const now = await player.getCurrentState();
+      if (now && !now.paused && !(await ramp(gen, 1, 0, FADE_OUT_MS))) return;
+      if (isCurrent()) await player.pause();
+    } finally {
+      if (isCurrent()) await restoreVolume();
+    }
+  }, [beginFade, ramp, restoreVolume]);
+
+  // --- Manual controls. Each one cancels a running fade.
+
+  const play = useCallback(
+    async (uri: string, positionMs: number) => {
+      const wasFading = cancelFade();
+      try {
+        await startTrack(uri, positionMs);
+      } finally {
+        // Only after the switch, so the old song does not jump back to full volume first.
+        if (wasFading) await restoreVolume();
+      }
+    },
+    [cancelFade, startTrack, restoreVolume],
+  );
+  const pause = useCallback(async () => {
+    const wasFading = cancelFade();
+    try {
+      await playerRef.current?.pause();
+    } finally {
+      if (wasFading) await restoreVolume();
+    }
+  }, [cancelFade, restoreVolume]);
   const resume = useCallback(async () => {
+    if (cancelFade()) await restoreVolume();
     await activate();
     await playerRef.current?.resume();
-  }, [activate]);
+  }, [activate, cancelFade, restoreVolume]);
   const seek = useCallback(async (positionMs: number) => {
     await playerRef.current?.seek(Math.max(0, positionMs));
   }, []);
   const setVolume = useCallback(async (volume: number) => {
     const v = Math.min(1, Math.max(0, volume));
+    volumeRef.current = v;
     setState((s) => ({ ...s, volume: v }));
-    await playerRef.current?.setVolume(v);
+    // Mid-fade, the next fade step picks the new value up, scaled to where the fade is.
+    if (!fadedRef.current) await playerRef.current?.setVolume(v);
   }, []);
   const clearError = useCallback(() => setState((s) => ({ ...s, lastError: null })), []);
 
-  return { ...state, play, pause, resume, seek, setVolume, clearError };
+  return { ...state, play, fadeTo, fadeOut, pause, resume, seek, setVolume, clearError };
 }

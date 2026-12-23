@@ -21,6 +21,8 @@ export interface GameConfig {
   targetCards: number;
   /** null = unlimited. */
   rerollsPerTeam: number | null;
+  /** "Next team" fades into the next team's song instead of stopping the music. */
+  autoplayNext: boolean;
 }
 
 export type TurnResult = "correct" | "wrong";

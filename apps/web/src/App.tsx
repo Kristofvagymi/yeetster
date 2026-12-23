@@ -5,7 +5,7 @@ import { AppShell } from "./components/AppShell";
 import { Toasts, useToasts } from "./components/Toasts";
 import { Spinner } from "./components/ui";
 import { gameReducer, initialGameState } from "./game/reducer";
-import type { TeamDraft } from "./game/types";
+import type { GameConfig, TeamDraft } from "./game/types";
 import { BoardScreen } from "./screens/BoardScreen";
 import { GameOverScreen } from "./screens/GameOverScreen";
 import { LibraryScreen } from "./screens/LibraryScreen";
@@ -84,19 +84,13 @@ export default function App() {
     );
   };
 
-  const startGame = (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => {
+  const startGame = (teams: TeamDraft[], config: GameConfig) => {
     if (!songs) return;
-    dispatch({ type: "START_GAME", songs, teams, targetCards, rerollsPerTeam });
+    dispatch({ type: "START_GAME", songs, teams, ...config });
   };
 
   const playAgain = () => {
-    dispatch({
-      type: "START_GAME",
-      songs: game.songs,
-      teams: game.lastTeams,
-      targetCards: game.config.targetCards,
-      rerollsPerTeam: game.config.rerollsPerTeam,
-    });
+    dispatch({ type: "START_GAME", songs: game.songs, teams: game.lastTeams, ...game.config });
   };
 
   const changeSongs = () => {

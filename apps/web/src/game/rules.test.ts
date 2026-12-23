@@ -228,6 +228,19 @@ describe("gameReducer - a full turn cycle", () => {
     expect(start().teams[0].rerollsLeft).toBeNull(); // default is unlimited
   });
 
+  it("keeps autoplay in the config, off unless asked for", () => {
+    expect(start().config.autoplayNext).toBe(false);
+    const s = gameReducer(initialGameState, {
+      type: "START_GAME",
+      songs,
+      teams: [{ name: "A", color: "#f00" }],
+      targetCards: 3,
+      autoplayNext: true,
+      rng: noShuffle,
+    });
+    expect(s.config.autoplayNext).toBe(true);
+  });
+
   it("ends by deck exhaustion with shared ranks", () => {
     let s = start();
     s = gameReducer(s, { type: "MOVE_CARD", slotIndex: 1 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { Song } from "@yeetster/shared";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MotionGlobalConfig } from "motion/react";
 import { useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,6 +41,8 @@ const fakePlayer: PlayerApi = {
   currentUri: null,
   volume: 0.8,
   play: vi.fn(async () => undefined),
+  fadeTo: vi.fn(async () => undefined),
+  fadeOut: vi.fn(async () => undefined),
   pause: vi.fn(async () => undefined),
   resume: vi.fn(async () => undefined),
   seek: vi.fn(async () => undefined),
@@ -48,7 +50,13 @@ const fakePlayer: PlayerApi = {
   clearError: vi.fn(),
 };
 
-function Harness({ onOverride }: { onOverride: (trackId: string, year: number) => Promise<void> }) {
+function Harness({
+  onOverride = async () => undefined,
+  autoplayNext,
+}: {
+  onOverride?: (trackId: string, year: number) => Promise<void>;
+  autoplayNext?: boolean;
+}) {
   const [state, dispatch] = useReducer(
     gameReducer,
     initialGameState,
@@ -61,6 +69,7 @@ function Harness({ onOverride }: { onOverride: (trackId: string, year: number) =
           { name: "Beta", color: "#0f0" },
         ],
         targetCards: 10,
+        autoplayNext,
         rng: () => 0.999999,
       }),
   );
@@ -71,6 +80,7 @@ describe("BoardScreen", () => {
   beforeEach(() => {
     MotionGlobalConfig.skipAnimations = true; // let AnimatePresence exits complete instantly under fake timers
     vi.useFakeTimers();
+    vi.clearAllMocks();
     // jsdom has no layout; motion/dnd-kit tolerate zero rects.
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -78,7 +88,50 @@ describe("BoardScreen", () => {
     });
   });
   afterEach(() => {
+    cleanup();
     vi.useRealTimers();
+  });
+
+  /** Places the mystery card in a gap of the active team's timeline, locks it and waits out the flip. */
+  async function placeAndReveal(gap: number) {
+    fireEvent.click(screen.getAllByTitle("Place the card here")[gap]);
+    fireEvent.click(screen.getByRole("button", { name: /lock it in/i }));
+    await act(async () => {
+      vi.advanceTimersByTime(800);
+    });
+  }
+
+  it("stops the music on Next team when autoplay is off (the default)", async () => {
+    render(<Harness />);
+    await placeAndReveal(1); // Alpha: 1995 after 1990
+    fireEvent.click(screen.getByRole("button", { name: /^next team$/i }));
+    expect(fakePlayer.pause).toHaveBeenCalledTimes(1);
+    expect(fakePlayer.fadeTo).not.toHaveBeenCalled();
+    expect(fakePlayer.fadeOut).not.toHaveBeenCalled();
+  });
+
+  it("fades into the next team's song with autoplay on, and fades out when the game ends", async () => {
+    render(<Harness autoplayNext />);
+    await placeAndReveal(1); // Alpha: 1995 after 1990
+    fireEvent.click(screen.getByRole("button", { name: /^next team$/i }));
+    expect(fakePlayer.fadeTo).toHaveBeenCalledTimes(1);
+    expect(fakePlayer.fadeTo).toHaveBeenCalledWith("spotify:track:draw-2", 30_000); // Beta's song, from its signature start
+    expect(fakePlayer.pause).not.toHaveBeenCalled();
+
+    // Moving the card around does not restart the song.
+    fireEvent.click(screen.getAllByTitle("Place the card here")[1]);
+    fireEvent.click(screen.getAllByTitle("Place the card here")[0]);
+    expect(fakePlayer.fadeTo).toHaveBeenCalledTimes(1);
+
+    // Beta: 1980 before 2000. The deck is empty now, so "Next" ends the game: nothing to start, the song fades out.
+    fireEvent.click(screen.getByRole("button", { name: /lock it in/i }));
+    await act(async () => {
+      vi.advanceTimersByTime(800);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /final standings/i }));
+    expect(fakePlayer.fadeOut).toHaveBeenCalledTimes(1);
+    expect(fakePlayer.fadeTo).toHaveBeenCalledTimes(1);
+    expect(fakePlayer.pause).not.toHaveBeenCalled();
   });
 
   it("walks through place -> lock -> reveal -> next team", async () => {

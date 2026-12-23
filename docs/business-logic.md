@@ -113,7 +113,7 @@ Rationale: this is what a Hitster card would print, and it is what players intui
 ### 4.4 Set up teams
 
 1. Host adds 1 to 8 teams **(assumed range)**, names them (default "Team 1", "Team 2", ...) and each gets an auto-assigned colour. One team is allowed for solo practice; two or more for a real game.
-2. Host sets the **target** (default 10 cards) **(decided)** and the **rerolls per team** (default unlimited; see 5.5).
+2. Host sets the **target** (default 10 cards) **(decided)**, the **rerolls per team** (default unlimited; see 5.5) and **autoplay next song** (default off; see 5.2 step 8).
 3. The app checks the deck size:
    - Hard minimum: usable songs >= number of teams + 1 (one start card each plus something to play). Otherwise the game cannot start.
    - **Reachable maximum**: with `S` songs and `T` teams, the most cards any team can collect (even with perfect play) is `floor((S - 1) / T) + 1`, because the `S - T` draws are dealt round-robin. The setup screen shows this number, defaults the target to it when the playlist is small, and warns (with a one-click "Use N") when the chosen target is above it. Starting anyway is allowed - the game then ends when the deck runs out and most cards wins.
@@ -163,6 +163,8 @@ flowchart LR
    - **Wrong** - the card is visibly rejected and removed. The song goes to the discard pile and does not return in this game **(assumed)**. The timeline closes the gap. The position where it would have been correct is briefly indicated so players learn.
 7. **Target check.** If the placement was correct and the timeline now has `target` cards, the game enters its **final round**: it does not end yet. Every team that has not had its turn in this round still plays it, so all teams get the same number of turns **(decided 2026-09-20)**. What happens when the round is complete is described in 5.6 and 5.7.
 8. **Next team.** The host presses "Next team". Music stops. The next team in order becomes active and draws.
+   - With **autoplay next song** switched on at setup **(decided 2026-12-23, default off)**, the music does not stop: the revealed song fades out and the next team's mystery song starts by itself at its signature start, fading in. The team can still pause, replay or reroll it as usual. When the press ends the game instead (a winner, or the deck is empty), the song just fades out.
+   - The two songs never overlap - Spotify plays one stream at a time - so there is a short quiet moment between them while the next song loads. "Play again" keeps the setting.
 
 ### 5.3 The placement rule
 

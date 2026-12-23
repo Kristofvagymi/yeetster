@@ -8,7 +8,8 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { useEffect, useState, type Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
+import { errorMessage } from "../api/client";
 import { MysteryCard } from "../components/Card";
 import { PlayerControls } from "../components/PlayerControls";
 import { RevealPanel } from "../components/RevealPanel";
@@ -44,6 +45,8 @@ export function BoardScreen({
   const [dragging, setDragging] = useState(false);
   const [hideWrongCard, setHideWrongCard] = useState(false);
   const [savingYear, setSavingYear] = useState(false);
+  /** Set by "Next team" when autoplay is on; consumed by the effect that starts the new turn's song. */
+  const autoplayPending = useRef(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -72,6 +75,13 @@ export function BoardScreen({
     player.clearError();
   }, [player, player.lastError, notify]);
 
+  // Autoplay: once "Next team" has drawn the new song, fade from the old song into it.
+  useEffect(() => {
+    if (!autoplayPending.current || phase !== "listening" || !turn) return;
+    autoplayPending.current = false;
+    player.fadeTo(turn.song.uri, turn.song.startMs).catch((err: unknown) => notify(errorMessage(err), "error"));
+  }, [phase, turn?.song.trackId]);
+
   const onDragEnd = (e: DragEndEvent) => {
     setDragging(false);
     if (!e.over) return;
@@ -86,8 +96,14 @@ export function BoardScreen({
     dispatch({ type: "MOVE_CARD", slotIndex: next });
   };
 
+  const resolution = resolveAfterTurn(state.teams, state.activeTeamIndex, state.stage);
+
   const next = () => {
-    void player.pause().catch(() => undefined);
+    // Same prediction as the reveal panel's button label: the game goes on unless someone wins or the deck is empty.
+    const continues = resolution.kind !== "win" && state.deck.length > 0;
+    if (!state.config.autoplayNext) void player.pause().catch(() => undefined);
+    else if (continues) autoplayPending.current = true;
+    else void player.fadeOut().catch(() => undefined);
     dispatch({ type: "NEXT_TEAM" });
   };
 
@@ -98,7 +114,6 @@ export function BoardScreen({
   const listening = phase === "listening";
   const rerollsLeft = team.rerollsLeft;
   const canReroll = listening && (rerollsLeft === null || rerollsLeft > 0);
-  const resolution = resolveAfterTurn(state.teams, state.activeTeamIndex, state.stage);
 
   const override = async (year: number) => {
     if (!turn) return;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Button, Input, Panel } from "../components/ui";
+import { Badge, Button, Input, Panel, Switch } from "../components/ui";
 import {
   DEFAULT_TARGET_CARDS,
   MAX_TEAMS,
@@ -9,7 +9,7 @@ import {
   maxReachableTarget,
   minimumDeckSize,
 } from "../game/rules";
-import type { TeamDraft } from "../game/types";
+import type { GameConfig, TeamDraft } from "../game/types";
 import { type SongSource, sourceName } from "../songSource";
 
 const DEFAULT_TEAMS: TeamDraft[] = [
@@ -36,7 +36,7 @@ export function TeamSetupScreen({
   songCount: number;
   unverifiedCount: number;
   lastTeams: TeamDraft[];
-  onStart: (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => void;
+  onStart: (teams: TeamDraft[], config: GameConfig) => void;
   onChangeSongs: () => void;
 }) {
   const [teams, setTeams] = useState<TeamDraft[]>(lastTeams.length > 0 ? lastTeams : DEFAULT_TEAMS);
@@ -46,6 +46,7 @@ export function TeamSetupScreen({
   );
   const [lastValidTarget, setLastValidTarget] = useState(() => parseTarget(targetText) ?? DEFAULT_TARGET_CARDS);
   const [rerolls, setRerolls] = useState<number | null>(null);
+  const [autoplayNext, setAutoplayNext] = useState(false);
 
   const target = parseTarget(targetText);
   const minDeck = minimumDeckSize(teams.length);
@@ -181,9 +182,24 @@ export function TeamSetupScreen({
             <option value="5">5</option>
           </select>
         </label>
+        <label className="flex items-center justify-between gap-4 border-t border-white/10 pt-3">
+          <span>
+            <span className="font-semibold">Autoplay next song</span>
+            <span className="block text-xs text-neutral-400">
+              "Next team" fades the song out and starts the next team's mystery song by itself. Off: the music stops and the next team presses Play.
+            </span>
+          </span>
+          <Switch checked={autoplayNext} onChange={setAutoplayNext} aria-label="Autoplay next song" />
+        </label>
       </Panel>
 
-      <Button variant="primary" size="lg" disabled={tooFew || target === null} onClick={() => target !== null && onStart(teams, target, rerolls)} className="self-start">
+      <Button
+        variant="primary"
+        size="lg"
+        disabled={tooFew || target === null}
+        onClick={() => target !== null && onStart(teams, { targetCards: target, rerollsPerTeam: rerolls, autoplayNext })}
+        className="self-start"
+      >
         Start game
       </Button>
     </div>

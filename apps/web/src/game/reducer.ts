@@ -9,6 +9,7 @@ export type GameAction =
       teams: TeamDraft[];
       targetCards: number;
       rerollsPerTeam?: number | null;
+      autoplayNext?: boolean;
       rng?: () => number;
     }
   | { type: "MOVE_CARD"; slotIndex: number | null }
@@ -26,7 +27,7 @@ export type GameAction =
 export const initialGameState: GameState = {
   phase: "setup",
   stage: "normal",
-  config: { targetCards: 10, rerollsPerTeam: null },
+  config: { targetCards: 10, rerollsPerTeam: null, autoplayNext: false },
   teams: [],
   activeTeamIndex: 0,
   deck: [],
@@ -117,7 +118,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialGameState,
         phase: "listening",
         stage: "normal",
-        config: { targetCards: action.targetCards, rerollsPerTeam: rerolls },
+        config: { targetCards: action.targetCards, rerollsPerTeam: rerolls, autoplayNext: action.autoplayNext ?? false },
         teams,
         activeTeamIndex: 0,
         deck,
