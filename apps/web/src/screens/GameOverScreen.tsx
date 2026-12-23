@@ -7,11 +7,11 @@ import type { GameState } from "../game/types";
 export function GameOverScreen({
   state,
   onPlayAgain,
-  onChangePlaylist,
+  onChangeSongs,
 }: {
   state: GameState;
   onPlayAgain: () => void;
-  onChangePlaylist: () => void;
+  onChangeSongs: () => void;
 }) {
   const ranking = rankTeams(state.teams);
   const winner = state.winnerTeamId ? state.teams.find((t) => t.id === state.winnerTeamId) : null;
@@ -58,8 +58,8 @@ export function GameOverScreen({
         <Button variant="primary" size="lg" onClick={onPlayAgain}>
           Play again with the same songs
         </Button>
-        <Button size="lg" onClick={onChangePlaylist}>
-          Change playlist
+        <Button size="lg" onClick={onChangeSongs}>
+          Change songs
         </Button>
       </div>
 

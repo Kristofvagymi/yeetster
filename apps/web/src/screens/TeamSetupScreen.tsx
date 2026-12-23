@@ -1,4 +1,3 @@
-import type { PlaylistSummary } from "@yeetster/shared";
 import { useState } from "react";
 import { Badge, Button, Input, Panel } from "../components/ui";
 import {
@@ -11,6 +10,7 @@ import {
   minimumDeckSize,
 } from "../game/rules";
 import type { TeamDraft } from "../game/types";
+import { type SongSource, sourceName } from "../songSource";
 
 const DEFAULT_TEAMS: TeamDraft[] = [
   { name: "Team 1", color: TEAM_COLORS[0] },
@@ -25,19 +25,19 @@ function parseTarget(text: string): number | null {
 }
 
 export function TeamSetupScreen({
-  playlist,
+  source,
   songCount,
   unverifiedCount,
   lastTeams,
   onStart,
-  onChangePlaylist,
+  onChangeSongs,
 }: {
-  playlist: PlaylistSummary;
+  source: SongSource;
   songCount: number;
   unverifiedCount: number;
   lastTeams: TeamDraft[];
   onStart: (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => void;
-  onChangePlaylist: () => void;
+  onChangeSongs: () => void;
 }) {
   const [teams, setTeams] = useState<TeamDraft[]>(lastTeams.length > 0 ? lastTeams : DEFAULT_TEAMS);
   // Start from a target this playlist can actually support, so small playlists do not open with a warning.
@@ -72,12 +72,13 @@ export function TeamSetupScreen({
         <div>
           <h2 className="text-3xl font-black">Teams</h2>
           <p className="mt-1 text-sm text-neutral-400">
-            Playing <b className="text-neutral-200">{playlist.name}</b> - {songCount} songs
+            Playing <b className="text-neutral-200">{sourceName(source)}</b> - {songCount} songs
+            {source.kind === "yeetbox" && " from your library, shuffled"}
             {unverifiedCount > 0 && <> ({unverifiedCount} with unverified years)</>}.
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onChangePlaylist}>
-          Change playlist
+        <Button variant="ghost" size="sm" onClick={onChangeSongs}>
+          Change songs
         </Button>
       </div>
 
@@ -140,7 +141,8 @@ export function TeamSetupScreen({
         </label>
         {tooFew && (
           <Badge tone="danger" className="self-start">
-            Need at least {minDeck} songs for {teams.length} team{teams.length === 1 ? "" : "s"} - choose a bigger playlist.
+            Need at least {minDeck} songs for {teams.length} team{teams.length === 1 ? "" : "s"} -{" "}
+            {source.kind === "yeetbox" ? "load a playlist to grow the library." : "choose a bigger playlist."}
           </Badge>
         )}
         {unreachable && (

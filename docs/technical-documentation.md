@@ -509,12 +509,15 @@ Columns:
 | `start_source` | `claude\|heuristic\|manual` | |
 | `notes` | string | Claude's one-liner |
 | `updated_at` | ISO 8601 | |
+| `cover_url` | string, may be empty | Album cover from Spotify. Added 2026-12-23 as the *last* column so older files and spreadsheets keep their column positions; files without it still load |
 
 Semantics:
 
 - **Read**: cache hit if the row exists, regardless of source. A `spotify_fallback` row is still a hit (the user sees an "unverified" badge in the reveal and can fix it); a "Re-run enrichment for unverified songs" button in the Library forces a retry for those rows only.
 - **Write from enrichment**: only if the row is missing or its `year_source` is not `manual`.
 - **Manual override** (`PATCH /api/songs/:trackId { year?, startMs? }`): sets the field, the corresponding `*_source = manual`, `year_confidence = high`, `updated_at = now`.
+- **Covers**: enrichment writes the track's `coverUrl`. Every Spotify fetch of a playlist (`GET /playlists/:id`, or the fallback fetch behind `/songs` and `/enrich`) calls `SongCache.backfillCovers(summary.playable)`, which sets or refreshes `cover_url` on rows that already exist and leaves `updated_at` alone, because it is not an edit. An enrichment result without a cover (library re-enrichment has no playlist) keeps the row's existing cover.
+- **Yeetbox deck** (`GET /api/songs/deck`): `buildLibraryDeck()` turns every row whose `year_source` is not `spotify_fallback` into a `Song` (`uri = spotify:track:<track_id>`, `albumType` defaults to `album`) and returns `LibraryDeck { songs, unverified }`, where `unverified` counts the rows left out. Rows are not re-checked against Spotify, so a since-removed track only shows up when it fails to play (the host rerolls).
 - The same recording under two track IDs (album vs. greatest hits) produces two rows and two enrichment calls. Acceptable for v1; a normalised `artist|title` secondary index that reuses a manual year across IDs is listed under Future work.
 - The file is human-editable in a spreadsheet when the server is stopped. On load, rows failing validation are logged and skipped, not fatal.
 - `data/spotify-token.json` must be git-ignored. `data/songs.csv` is worth committing - it is curated data - but that is a preference, not a requirement.
@@ -538,6 +541,7 @@ All routes are JSON, prefixed `/api`, served on `http://127.0.0.1:8888`. In deve
 | GET | `/enrich/:jobId` | `EnrichmentJob` progress |
 | GET | `/playlists/:id/songs` | Enriched `Song[]` (cache-joined). 409 if enrichment is still running |
 | GET | `/songs` | All cached `SongRecord`s (Library page) |
+| GET | `/songs/deck` | Yeetbox: `LibraryDeck { songs: Song[], unverified }` - every cached song with a verified year, plus how many unverified ones were left out |
 | PATCH | `/songs/:trackId` | Manual override of `year` and/or `startMs` |
 | POST | `/songs/reenrich` | `{ trackIds[] }` - force re-enrichment (e.g. unverified rows) |
 | PUT | `/player/play` | `{ deviceId, uri, positionMs }` -> Spotify play on the SDK device |
@@ -553,10 +557,10 @@ Errors use `{ error: { code, message, details? } }` with codes such as `NOT_LOGG
 ### 10.1 Screens
 
 1. **Login** - "Connect Spotify" button; after callback shows display name and Premium status. Blocks with a message if not Premium.
-2. **Load playlist** - paste box, resolve, show playlist name/cover/track count, "Prepare songs" starts enrichment; progress bar with pass-1 / pass-2 counters and a summary (playable, skipped, unverified).
-3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), warning if the deck is small (see business rules). "Start game".
+2. **Load playlist** - paste box, resolve, show playlist name/cover/track count, "Prepare songs" starts enrichment; progress bar with pass-1 / pass-2 counters and a summary (playable, skipped, unverified). Below it, after an "or", the **Yeetbox** panel (`YeetboxPanel`): it loads `GET /songs/deck` on mount to show the counts, and loads it again on "Play Yeetbox" so a library re-check that has finished in the meantime is included. It is disabled while a playlist is being prepared or when the deck would be empty.
+3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), warning if the deck is small (see business rules). "Start game". The header line names the song source (`SongSource` in `songSource.ts`: a playlist name or Yeetbox); "Change songs" goes back to screen 2.
 4. **Board** - all team timelines stacked vertically, active team highlighted; the current mystery card with player controls; Lock button; reveal overlay; "Next team". Scoreboard in the header.
-5. **Game over** - ranking, "Play again (same songs)" and "Change playlist".
+5. **Game over** - ranking, "Play again (same songs)" and "Change songs".
 6. **Library** - table of cached songs with inline editing of year and start (seconds), filters for source/confidence, "Re-enrich unverified".
 
 ### 10.2 State

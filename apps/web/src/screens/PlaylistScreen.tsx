@@ -1,7 +1,8 @@
-import type { EnrichmentJob, PlaylistSummary, Song } from "@yeetster/shared";
+import type { EnrichmentJob, LibraryDeck, PlaylistSummary, Song } from "@yeetster/shared";
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "../api/client";
 import { Badge, Button, ErrorText, Input, Panel, Spinner } from "../components/ui";
+import { YEETBOX_NAME } from "../songSource";
 
 type Stage = "idle" | "loading" | "loaded" | "enriching" | "fetching" | "ready";
 
@@ -16,9 +17,11 @@ const SKIP_LABEL: Record<string, string> = {
 export function PlaylistScreen({
   initialPlaylist,
   onReady,
+  onYeetboxReady,
 }: {
   initialPlaylist: PlaylistSummary | null;
   onReady: (playlist: PlaylistSummary, songs: Song[]) => void;
+  onYeetboxReady: (deck: LibraryDeck) => void;
 }) {
   const [input, setInput] = useState("");
   const [stage, setStage] = useState<Stage>(initialPlaylist ? "loaded" : "idle");
@@ -168,7 +171,89 @@ export function PlaylistScreen({
           </div>
         </Panel>
       )}
+
+      <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+        <div className="h-px flex-1 bg-white/10" />
+        or
+        <div className="h-px flex-1 bg-white/10" />
+      </div>
+
+      <YeetboxPanel disabled={busy} onReady={onYeetboxReady} />
     </div>
+  );
+}
+
+/** Yeetbox: play the whole song library, shuffled, without loading a playlist. */
+function YeetboxPanel({ disabled, onReady }: { disabled: boolean; onReady: (deck: LibraryDeck) => void }) {
+  const [deck, setDeck] = useState<LibraryDeck | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    api.getLibraryDeck().then(
+      (d) => alive && setDeck(d),
+      (err) => alive && setError(errorMessage(err)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const start = async () => {
+    setError(null);
+    setStarting(true);
+    try {
+      // Re-read: a library re-check may have finished since the counts above were loaded.
+      const fresh = await api.getLibraryDeck();
+      setDeck(fresh);
+      if (fresh.songs.length > 0) {
+        onReady(fresh);
+        return;
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    setStarting(false);
+  };
+
+  const empty = deck !== null && deck.songs.length === 0;
+
+  return (
+    <Panel className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 via-violet-600 to-sky-500 text-4xl shadow-lg">
+            📻
+          </div>
+          <div className="min-w-0">
+            <div className="text-xl font-bold">{YEETBOX_NAME}</div>
+            <div className="text-sm text-neutral-400">Shuffle every song in your library - no playlist needed.</div>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {deck === null ? (
+                !error && <Spinner />
+              ) : (
+                <>
+                  <Badge tone="success">{deck.songs.length} songs</Badge>
+                  {deck.unverified > 0 && <Badge tone="neutral">{deck.unverified} with unverified years left out</Badge>}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        <Button variant="primary" size="lg" onClick={start} disabled={disabled || starting || !deck || empty} className="sm:w-48">
+          {starting ? <Spinner /> : `Play ${YEETBOX_NAME}`}
+        </Button>
+      </div>
+      {empty && (
+        <p className="text-xs text-neutral-500">
+          {deck.unverified > 0
+            ? "Every song in the library has an unverified year. Re-check them in the Song library first."
+            : "The library is empty. Load a playlist once and its songs land here for good."}
+        </p>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </Panel>
   );
 }
 

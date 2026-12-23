@@ -1,4 +1,4 @@
-import type { AuthStatus, PlaylistSummary, Song, SongRecord } from "@yeetster/shared";
+import type { AuthStatus, LibraryDeck, PlaylistSummary, Song, SongRecord } from "@yeetster/shared";
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { ApiClientError, api, errorMessage } from "./api/client";
 import { AppShell } from "./components/AppShell";
@@ -12,11 +12,14 @@ import { LibraryScreen } from "./screens/LibraryScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { PlaylistScreen } from "./screens/PlaylistScreen";
 import { TeamSetupScreen } from "./screens/TeamSetupScreen";
+import { YEETBOX_NAME, type SongSource, sourceName } from "./songSource";
 import { usePlayer } from "./spotify/usePlayer";
 
 export default function App() {
   const [status, setStatus] = useState<AuthStatus | null>(null);
+  /** Last loaded playlist, so the pick screen can show it again after "Change songs". */
   const [playlist, setPlaylist] = useState<PlaylistSummary | null>(null);
+  const [source, setSource] = useState<SongSource | null>(null);
   const [songs, setSongs] = useState<Song[] | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [game, dispatch] = useReducer(gameReducer, initialGameState);
@@ -57,16 +60,28 @@ export default function App() {
     setStatus({ loggedIn: false, isPremium: false });
     setSongs(null);
     setPlaylist(null);
+    setSource(null);
     setLibraryOpen(false);
     dispatch({ type: "NEW_GAME" });
   };
 
   const onPlaylistReady = (summary: PlaylistSummary, loaded: Song[]) => {
     setPlaylist(summary);
+    setSource({ kind: "playlist", name: summary.name });
     setSongs(loaded);
     dispatch({ type: "NEW_GAME" });
     const unverified = loaded.filter((s) => s.yearSource === "spotify_fallback").length;
     notify(`${loaded.length} songs ready${unverified ? ` (${unverified} with unverified years)` : ""}.`, "success");
+  };
+
+  const onYeetboxReady = (deck: LibraryDeck) => {
+    setSource({ kind: "yeetbox" });
+    setSongs(deck.songs);
+    dispatch({ type: "NEW_GAME" });
+    notify(
+      `${YEETBOX_NAME}: ${deck.songs.length} songs in the mix${deck.unverified ? ` (${deck.unverified} with unverified years left out)` : ""}.`,
+      "success",
+    );
   };
 
   const startGame = (teams: TeamDraft[], targetCards: number, rerollsPerTeam: number | null) => {
@@ -84,7 +99,7 @@ export default function App() {
     });
   };
 
-  const changePlaylist = () => {
+  const changeSongs = () => {
     dispatch({ type: "NEW_GAME" });
     setSongs(null);
   };
@@ -135,21 +150,21 @@ export default function App() {
     content = <LoginScreen status={status} loading={false} onLogout={() => void logout()} />;
   } else if (libraryOpen) {
     content = <LibraryScreen onBack={() => setLibraryOpen(false)} onSongUpdated={onLibrarySongUpdated} notify={notify} />;
-  } else if (!songs || !playlist) {
-    content = <PlaylistScreen initialPlaylist={playlist} onReady={onPlaylistReady} />;
+  } else if (!songs || !source) {
+    content = <PlaylistScreen initialPlaylist={playlist} onReady={onPlaylistReady} onYeetboxReady={onYeetboxReady} />;
   } else if (game.phase === "setup") {
     content = (
       <TeamSetupScreen
-        playlist={playlist}
+        source={source}
         songCount={songs.length}
         unverifiedCount={songs.filter((s) => s.yearSource === "spotify_fallback").length}
         lastTeams={game.lastTeams}
         onStart={startGame}
-        onChangePlaylist={changePlaylist}
+        onChangeSongs={changeSongs}
       />
     );
   } else if (game.phase === "finished") {
-    content = <GameOverScreen state={game} onPlayAgain={playAgain} onChangePlaylist={changePlaylist} />;
+    content = <GameOverScreen state={game} onPlayAgain={playAgain} onChangeSongs={changeSongs} />;
   } else {
     content = <BoardScreen state={game} dispatch={dispatch} player={player} notify={notify} onOverrideYear={overrideYear} />;
   }
@@ -161,7 +176,7 @@ export default function App() {
       {shellVisible ? (
         <AppShell
           status={status}
-          subtitle={playlist && !libraryOpen ? playlist.name : undefined}
+          subtitle={source && !libraryOpen ? sourceName(source) : undefined}
           onLibrary={() => setLibraryOpen(true)}
           onLogout={() => void logout()}
           onHome={() => setLibraryOpen(false)}

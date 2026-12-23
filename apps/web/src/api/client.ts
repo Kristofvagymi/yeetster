@@ -4,6 +4,7 @@ import type {
   ApiErrorCode,
   AuthStatus,
   EnrichmentJob,
+  LibraryDeck,
   PlayRequest,
   PlaylistSummary,
   Song,
@@ -59,6 +60,7 @@ export const api = {
   getSongs: (playlistId: string) => request<Song[]>(`/playlists/${encodeURIComponent(playlistId)}/songs`),
 
   listSongs: () => request<SongRecord[]>("/songs"),
+  getLibraryDeck: () => request<LibraryDeck>("/songs/deck"),
   overrideSong: (trackId: string, patch: SongOverrideRequest) =>
     request<SongRecord>(`/songs/${encodeURIComponent(trackId)}`, { method: "PATCH", body: JSON.stringify(patch) }),
   reenrich: (trackIds: string[]) => request<{ jobId: string; job: EnrichmentJob }>("/songs/reenrich", json({ trackIds })),

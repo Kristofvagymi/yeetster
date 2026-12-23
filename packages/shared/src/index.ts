@@ -34,6 +34,8 @@ export interface SongRecord {
   startSource: StartSource;
   notes: string;
   updatedAt: string;
+  /** Album cover from the last time this song came through a playlist; lets Yeetbox games show art. */
+  coverUrl?: string;
 }
 
 /** What the game consumes: a playlist track joined with its cached enrichment. */
@@ -59,6 +61,14 @@ export interface PlaylistSummary {
   total: number;
   playable: PlaylistTrack[];
   skipped: SkipReason[];
+}
+
+/** Yeetbox: the whole song library as a deck, without a playlist. */
+export interface LibraryDeck {
+  /** Every cached song with a verified year (anything but `spotify_fallback`). */
+  songs: Song[];
+  /** Library songs left out because their year is unverified. */
+  unverified: number;
 }
 
 export interface EnrichmentUsage {

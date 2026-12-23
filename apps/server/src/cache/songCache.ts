@@ -18,6 +18,8 @@ export const CSV_COLUMNS = [
   "start_source",
   "notes",
   "updated_at",
+  // Appended last so older files (and spreadsheets built on them) keep their column positions.
+  "cover_url",
 ] as const;
 
 type CsvRow = Record<(typeof CSV_COLUMNS)[number], string>;
@@ -43,6 +45,7 @@ export function recordToRow(r: SongRecord): CsvRow {
     start_source: r.startSource,
     notes: r.notes,
     updated_at: r.updatedAt,
+    cover_url: r.coverUrl ?? "",
   };
 }
 
@@ -62,6 +65,7 @@ export function rowToRecord(row: Partial<CsvRow>): { record: SongRecord } | { er
   const yearSource = oneOf(row.year_source ?? "", YEAR_SOURCES);
   if (!yearSource) return { error: `invalid year_source "${row.year_source}"` };
   const startSource = oneOf(row.start_source ?? "", START_SOURCES) ?? "heuristic";
+  const coverUrl = row.cover_url?.trim();
 
   return {
     record: {
@@ -81,6 +85,7 @@ export function rowToRecord(row: Partial<CsvRow>): { record: SongRecord } | { er
       startSource,
       notes: row.notes ?? "",
       updatedAt: row.updated_at || new Date(0).toISOString(),
+      ...(coverUrl ? { coverUrl } : {}),
     },
   };
 }
@@ -159,11 +164,29 @@ export class SongCache {
           ? { year: existing.year, yearSource: "manual", yearConfidence: "high" }
           : {}),
         ...(existing.startSource === "manual" ? { startMs: existing.startMs, startSource: "manual" } : {}),
+        // Re-enriching from the library (no playlist, so no cover) must not drop the cover the row had.
+        ...(!next.coverUrl && existing.coverUrl ? { coverUrl: existing.coverUrl } : {}),
       };
     }
     this.songs.set(merged.trackId, merged);
     this.scheduleWrite();
     return merged;
+  }
+
+  /**
+   * Remembers the album covers of already-cached songs seen in a freshly loaded playlist, so a
+   * Yeetbox game can show them. Not an edit: `updated_at` is left alone. Returns how many rows changed.
+   */
+  backfillCovers(tracks: Iterable<{ trackId: string; coverUrl?: string }>): number {
+    let changed = 0;
+    for (const t of tracks) {
+      const existing = this.songs.get(t.trackId);
+      if (!existing || !t.coverUrl || existing.coverUrl === t.coverUrl) continue;
+      this.songs.set(t.trackId, { ...existing, coverUrl: t.coverUrl });
+      changed += 1;
+    }
+    if (changed > 0) this.scheduleWrite();
+    return changed;
   }
 
   override(trackId: string, patch: { year?: number; startMs?: number }): SongRecord | undefined {

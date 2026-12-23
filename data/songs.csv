@@ -198,7 +198,7 @@ track_id,title,artists,album,duration_ms,spotify_release_date,year,year_confiden
 0GdmAbeOz8wP7HXpx1U3TF,Bál az Operában,Miklós Lengyelfi; Tibor Bornai; Andras Laár; Andras Marton; KFT,Bál az Operában,254093,1994-09-01,1994,medium,claude,45000,heuristic,Original album release,2026-09-19T21:17:18.492Z
 1B05KTWr9SkdVukhRcPJ8v,Mennyország Tourist,Tankcsapda,Tankológia (Remastered),230933,1999-11-15,1999,high,claude_web,45000,heuristic,"1999 original release from 'Tankológia', this is a 2013 remaster.",2026-09-19T21:19:24.980Z
 5wAV5G34Lyv8zt2KdMzcMu,Mi Vagyunk Magyar Péter - HARDTEKK,gatter yankee; Keddi Kosár,Mi Vagyunk Magyar Péter (HARDTEKK),121983,2026-01-26,2026,high,claude_web,40000,claude,Original single release confirmed as Jan 2026 (Spotify date matches).,2026-09-19T21:19:30.391Z
-5CHguyJ9h81QrwbCCDvNqT,Summer Jam - Jerome Remix,The Underdog Project; Jerome,Summer Jam (Jerome Remix),165233,2020-07-31,2000,medium,claude,45000,heuristic,"Original song from 2000, this is a 2020 remix",2026-09-19T21:17:18.492Z
+5CHguyJ9h81QrwbCCDvNqT,Summer Jam - Jerome Remix,The Underdog Project; Jerome,Summer Jam (Jerome Remix),165233,2020-07-31,2020,high,manual,45000,heuristic,"Original song from 2000, this is a 2020 remix",2026-09-26T14:24:09.824Z
 4XlwAT6w9O2rD0Jn3ZCrXn,Kamikaze,Zámbó István; A.E. Bizottsag,Kalandra fel!!,162066,2015-07-01,1983,low,claude_web,45000,heuristic,Spotify date is a 2015 reissue; original A.E. Bizottság album likely from early-mid 1980s.,2026-09-19T21:19:45.002Z
 76hfruVvmfQbw0eYn1nmeC,Cake By The Ocean,DNCE,DNCE,219146,2016-11-18,2016,high,claude,45000,claude,Original single/album release,2026-09-19T21:17:20.038Z
 0TvQLMecTE8utzoNmvXRbK,Bad Blood,Taylor Swift,1989,211933,2014-01-01,2014,high,claude,57000,claude,From 1989 album,2026-09-19T21:17:20.038Z
@@ -240,3 +240,467 @@ track_id,title,artists,album,duration_ms,spotify_release_date,year,year_confiden
 4SOtVAOoIu2X72QEj0adfv,Hajdútánc,Dalriada,Ígéret,298826,2011-02-12,2011,medium,claude,45000,heuristic,Original release,2026-09-19T21:17:21.294Z
 0I3q5fE6wg7LIfHGngUTnV,Ms. Jackson,Outkast,Stankonia,270506,2000-10-31,2000,high,claude,50000,claude,Original Stankonia release,2026-09-19T21:17:21.294Z
 0Z2J91b2iTGLVTZC4fKgxf,Hit 'Em Up - Single Version,2Pac; Outlawz,Greatest Hits,312626,1998-01-01,1996,high,claude,45000,claude,"Originally released 1996 as single, this is greatest hits compilation",2026-09-19T21:17:21.294Z
+030Ndm2tv9gonGnjXz8CFl,Passenger Princess,mollywood,Playboy,137388,2026-02-13,2026,high,claude_web,45000,heuristic,"Confirmed 2026-02-13 release via Shazam; start point estimated, song structure unknown.",2026-09-26T14:15:00.667Z
+2c6TPAJlL5hwMLKCx1I9gI,Találd ki gyorsan a gondolatom,Korda György; Klári Balázs,Korda Forever,151733,2023-11-03,1974,low,claude_web,45000,heuristic,"Likely original 1970s single by Korda György & Balázs Klári, reissued on 2023 compilation Korda Forever.",2026-09-26T14:15:07.450Z
+2PnlsTsOTLE5jnBnNe2K0A,The Emptiness Machine,Linkin Park,The Emptiness Machine,190427,2024-09-05,2024,high,claude,45000,claude,2024 single by Linkin Park,2026-09-26T14:14:37.394Z
+3RKUUzGXbK43bYShazt1w4,Mivel játszol,Akkezdet Phiai,Akkezdet,374693,2003-04-20,2003,medium,claude,45000,heuristic,From Akkezdet album 2003,2026-09-26T14:14:37.394Z
+4AeowkouPqzFHLB0Ow6gAp,"Micsoda nő ez a férfi - Egy szoknya, egy nadrág Filmzene",Oroszlán Szonja; Back II Black,Tevagyazakitalegjobban,240226,2005-10-17,2005,medium,claude,45000,heuristic,Film soundtrack song 2005,2026-09-26T14:14:37.394Z
+6dt4PZohGySjZYdwKmQ1jg,Hűtlen,EDDA Művek,Az Edda két arca,262093,1992,1992,medium,claude,45000,heuristic,EDDA Művek 1992 album,2026-09-26T14:14:37.394Z
+3TmzxisEXgVP3TUZVPUyY9,Kölyköd voltam,István Slamovits; EDDA Művek,Edda művek 2.,270560,1995-09-01,1995,medium,claude,45000,heuristic,1995 album release,2026-09-26T14:14:37.394Z
+1y3nZwHVOY0WDt3c1WOkp0,"István, a király, Act III, ""Koppány vezér"": Szállj fel, szabad madár! (Torda, Koppány és a Nép)",Levente Szörényi; Varga Miklós; Márta Sebestyén; Peter Balazs; Sandor Szakacsi; Sandor Soros; Máté Victor; Kati Berek; Gyula Vikidál; Sára Bernadett; Bill Gyula Deák; Sándor Halmágyi; Balázsovits Lajos; Nyertes Zsuzsa; Körtvélyessy Zsolt; Hűvösvölgyi Ildikó; Jacint Juhasz; Fonograf Ensemble; Illés-Ensemble; László Makláry,"István, A Király (Rockopera)",210533,1983-12-01,1983,high,claude,45000,heuristic,Original rock opera recording,2026-09-26T14:14:37.394Z
+3nBUxQZ2PGFYb9IFQy1DL3,Júlia nem akar a földön járni,Robert Erdesz; Napoleon Boulevard,Napoleon Boulevard,210560,1988-07-01,1988,high,claude,45000,heuristic,Napoleon Boulevard debut album 1988,2026-09-26T14:14:37.395Z
+6HSXNV0b4M4cLJ7ljgVVeh,Knockin' On Heaven's Door,Bob Dylan,Pat Garrett & Billy The Kid (Soundtrack From The Motion Picture),149880,1973-07-13,1973,high,claude,30000,claude,Original Dylan soundtrack recording,2026-09-26T14:14:37.395Z
+2374M0fQpWi3dLnB54qaLX,Africa,TOTO,Toto IV,295282,1982-04-08,1982,high,claude,55000,claude,Original Toto IV release,2026-09-26T14:14:37.395Z
+0I1DJdLt9BKOb7GWmWxCjo,Fields Of Gold,Sting,Ten Summoner's Tales,222120,1993-03-01,1993,high,claude,45000,claude,Original Sting album track,2026-09-26T14:14:37.395Z
+5FJJS852OWaKjtIqiiCck1,Egy masik nemzedek,No thanx,Egy Másik Nemzedék,223546,2007-01-01,2007,medium,claude,45000,heuristic,No Thanx 2007 album,2026-09-26T14:14:37.395Z
+7nygVoAehbYQuZagUiR1Gl,Ha lemegy a Nap - Remix,Orsi,Ha lemegy a Nap,238773,1997-06-16,1997,medium,claude,45000,heuristic,Original single/remix era 1997,2026-09-26T14:14:37.395Z
+0zXM6EcCxrG53GXcEhV3W4,Ilyenek voltunk,Ákos,Karcolatok 20,275773,2014-04-30,2014,medium,claude,45000,heuristic,"From Karcolatok 20 compilation, likely new song",2026-09-26T14:14:37.395Z
+3H7iUTZBt37T6kykzl1epk,Ergo: Létezem,Robert Szikora; R Go,R-Go,245720,2009-12-01,1983,high,claude_web,45000,heuristic,Original 1983 Létezem album track; 2009 date is a reissue/compilation.,2026-09-26T14:15:21.462Z
+7tCo5czurHQ6Q8kW7vCA9o,Színezd újra,Magna Cum Laude,Magnatofon,212519,2007-11-23,2007,medium,claude,45000,heuristic,Magna Cum Laude 2007 album,2026-09-26T14:14:37.395Z
+7F1lHcpnTycnimQrCxDFI5,Hot,INNA,Hot,217036,2010,2010,high,claude,45000,claude,INNA's original single/album release,2026-09-26T14:14:37.395Z
+3V5hM8hbUaE9ho8MldiwZb,Forró város,Géza Bereményi; Tamás Cseh; János Másik,"Levél nővéremnek, Vol. 2",256799,1994-11-01,1977,high,claude_web,45000,heuristic,"Song from Cseh Tamás/Bereményi's debut album Levél nővéremnek, originally released 1977.",2026-09-26T14:15:34.583Z
+0t5hMIYGk70LS9gJEpGxRp,#SzuperCsillagParaszt,Aza; Mikee Mykanic; Ketioz,#SzuperCsillagParaszt,225066,2015-10-16,2015,medium,claude,45000,heuristic,Single/album release matches,2026-09-26T14:14:39.668Z
+5OKZ7kv3j92TwvNrQir5Jg,"Lesz, lesz, lesz",Szacsvay László; Kardos-Horváth János; Géczi Erika; Varga Viktor; Kautzky Armand; Kalapács József; Varga Miklós; Sárdy Barbara; Vadkerti Imre; Pataky Attila; MÁV Szimfonikus Zenekar; Magyar Állami Operaház Gyermekkara; Heit Lóránd,"Lesz, lesz, lesz (A 12 legszebb magyar irredenta dal)",121306,2022-09-20,2022,high,claude_web,42457,heuristic,New 2022 orchestral/rock re-recording of the 1930s Hungarian irredenta song by contemporary artists for the Trianon Museum compilation.,2026-09-26T14:15:45.759Z
+7K8QsHbmUpSX37oOCL4e2g,Kung Fu Fighting,Carl Douglas,Kung Fu Fighter,197935,1974-01-01,1974,high,claude,36000,claude,Original hit single,2026-09-26T14:14:39.668Z
+7LRMbd3LEoV5wZJvXT1Lwb,T.N.T.,AC/DC,High Voltage,215096,1976-05-14,1975,high,claude,45000,claude,Australian release preceded 1976 international version,2026-09-26T14:14:39.668Z
+4wswaG5vmNINMZcVBsAyBP,Got My Mind Set on You,George Harrison,Cloud Nine,234653,1987-11-02,1987,high,claude,30000,claude,Original single from Cloud Nine,2026-09-26T14:14:39.668Z
+4fHug3zCanK33sdvticISi,Club Bizarre,U96,Club Bizarre,300226,1995,1995,high,claude,60000,claude,Original single release,2026-09-26T14:14:39.668Z
+1vXB0If9PfpM5mcTShrQQU,Coco Jamboo,Mr. President,We See The Same Sun,217946,1996-05-17,1996,high,claude,45000,claude,Original single,2026-09-26T14:14:39.668Z
+06hsdMbBxWGqBO0TV0Zrkf,Cotton Eye Joe,Rednex,Sex & Violins,194000,1994-08-12,1994,high,claude,40000,claude,Original single release,2026-09-26T14:14:39.668Z
+6Sy9BUbgFse0n0LPA5lwy5,Sandstorm,Darude,"Before the Storm, Special Edition",225493,2001-01-01,1999,medium,claude,45000,claude,"Originally released 1999, this is special edition",2026-09-26T14:14:39.668Z
+0sbtQY3thDpcdAD5jtwb64,"A zöld, a bíbor és a fekete",Sandor Bencsik; P. Mobil,"A zöld, a bíbor és a fekete",250466,1995-10-01,1995,medium,claude,45000,heuristic,Matches original album release,2026-09-26T14:14:39.668Z
+0sxhkczU6tFEGGkWWjGSc4,Nem Szopnak A Ministránsok,Rózsaszín Pittbull,Bongfoglalás,229761,2010,2010,medium,claude,45000,heuristic,Album release year,2026-09-26T14:14:39.668Z
+1GQTiqjVMk9c35nUty1wQO,Legyetek Jok Ha Tudtok - Original Mix,Noisyboy,Latin Moment EP,310502,2014-07-28,2014,medium,claude,45000,heuristic,Original EP release,2026-09-26T14:14:39.668Z
+2bfGNzdiRa1jXZRdfssSzR,Dirty Harry (feat. Bootie Brown),Gorillaz; Bootie Brown,Demon Days,230426,2005-05-23,2005,high,claude,50000,claude,Original album track,2026-09-26T14:14:39.668Z
+4xBHZ2Mr0gCdFYXrPZuYXO,Lonely Day,System Of A Down,Hypnotize,167906,2005-11-18,2005,high,claude,40000,claude,Original single from Hypnotize,2026-09-26T14:14:39.668Z
+58vodsYRu6sMgOac0LVOQP,Miss Chang,Chinese Man; Taiwan MC; Cyph4,Racing With the Sun,249413,2011-04-11,2011,high,claude,50000,claude,Original album release,2026-09-26T14:14:39.668Z
+5PEZJMU4xfiSNwT26JhHnL,Get Up,Chinese Man; exi; Lush One; Plex Rock,Racing With the Sun,240773,2011-04-11,2011,high,claude,45000,claude,Original album release,2026-09-26T14:14:39.668Z
+0QfLGLmjLZ7G7TwSlM7ZWG,Kék pettyes rakott szoknya,Gavallérok,"Fiatalság, bolondság",239094,2022-09-15,2022,high,claude_web,45000,heuristic,2022 album release confirmed by multiple sources; start estimated at first chorus.,2026-09-26T14:15:48.096Z
+5D1Cvqd8XkQnN6O383zZlS,Végre Itt A Nyár radio edit - Radio Edit,Cozombolis,Végre Itt A Nyár,206933,2009-01-01,2009,medium,claude,45000,heuristic,Radio edit single release,2026-09-26T14:14:39.668Z
+5JG3KrpgcqQdpx78kGPAT2,Gergeles,Óperentzia; Csobán,Tribalkan,344218,2018-12-07,2018,medium,claude,45000,heuristic,Album release,2026-09-26T14:14:39.668Z
+1zm9Sxfb5hHDXHQiHcgKac,Ez majdnem szerelem volt,Péter Máté,Egy darabot a szívemből,212000,1989-07-01,1989,medium,claude,45000,heuristic,Hungarian pop track from original 1989 album.,2026-09-26T14:14:39.831Z
+5TXIhdCYhmyzvENAmhAETW,Ballag a katona,R Go,Retro,184373,2006,1985,medium,claude_web,45000,heuristic,Original R-Go single/album track from 1985; Spotify 2006 date is a compilation reissue.,2026-09-26T14:16:04.868Z
+1YFl7JTmwSWz5yiD28Chtn,Szállj velem,Napoleon Boulevard,Napoleon Boulevard,204040,1988-07-01,1988,medium,claude,45000,heuristic,Debut album track.,2026-09-26T14:14:39.831Z
+2zhXf2DDA8AbPPmbIVPL43,Sea of Air,Portugal. The Man,Evil Friends,262120,2013-05-31,2013,high,claude,40000,claude,Original album release.,2026-09-26T14:14:39.831Z
+6jjUrg05pmtYkWbhtfSbSI,Azon Az Éjszakán,Zaporozsec,Sok Szerencsét Mr. Gorsky!,231506,2015-11-27,2015,medium,claude,45000,heuristic,Original album release.,2026-09-26T14:14:39.831Z
+4k1ysf9Jx5zmmubqGp5pD3,Élvezd,Punnany Massif,Sun Kick,237012,2011-01-01,2011,medium,claude,45000,heuristic,Original album release.,2026-09-26T14:14:39.831Z
+1czaCgWLWgqp0eRIZ0BcXh,Everywhere I Go,Hollywood Undead,Swan Songs,210466,2008-09-02,2008,high,claude,45000,claude,Debut album track.,2026-09-26T14:14:39.831Z
+190jyVPHYjAqEaOGmMzdyk,Beauty And A Beat,Justin Bieber; Nicki Minaj,Believe (Deluxe Edition),227986,2012-06-15,2012,high,claude,47000,claude,Original single from Believe.,2026-09-26T14:14:39.831Z
+5YqltLsjdqFtvqE7Nrysvs,We Are Never Ever Getting Back Together (Taylor's Version),Taylor Swift,Red (Taylor's Version),193146,2021-11-12,2012,high,claude,52000,claude,"Original 2012 song, this is Taylor's Version re-recording.",2026-09-26T14:14:39.831Z
+3uRZNKqQXigbIorPXYhRXZ,Nika se perimeno,Gjon Delhusa,Szerelmes dalok Valentin-napra,217426,2024-02-09,1979,high,claude_web,45000,heuristic,Original 1979 Hungaroton album track; this compilation is a later re-release.,2026-09-26T14:16:07.462Z
+7ecbLhFYYhF37kqC90CMiq,Hofeher Jaguar,United,Az Első...,321800,1999-01-01,1999,medium,claude,45000,heuristic,Debut album track.,2026-09-26T14:14:39.831Z
+6SF3q96Bxax8tgIcRh6Xya,Ragyog A Szívem,Mohamed Fatima,Mohamed Fatima,194226,2013-11-28,2013,medium,claude,45000,heuristic,Original release.,2026-09-26T14:14:39.831Z
+7aLIPSh0zpsGIIGOTnTQKw,Vadonatúj érzés,Radics Gigi,Vadonatúj érzés,213786,2012-11-12,2012,high,claude,45000,claude,Debut single/album track.,2026-09-26T14:14:39.831Z
+52Zr0sinhWTCRrQhRRY4EP,Dragostea din tei,O-Zone,DiscO-Zone,215386,2004-02-23,2003,high,claude,47000,claude,"Original 2003 single, Spotify date reflects later compilation.",2026-09-26T14:14:39.831Z
+6lV2MSQmRIkycDScNtrBXO,Airplanes (feat. Hayley Williams of Paramore),B.o.B; Hayley Williams,B.o.B Presents: The Adventures of Bobby Ray,180480,2010-04-27,2010,high,claude,45000,claude,Original single/album release.,2026-09-26T14:14:39.831Z
+26wpcLqBHEfOL00i1rdbun,Milkshake,Kelis,Tasty,182626,2003-01-01,2003,high,claude,40000,claude,Original album release.,2026-09-26T14:14:39.831Z
+03UrZgTINDqvnUMbbIMhql,Gangnam Style (강남스타일),PSY,Gangnam Style (강남스타일),219493,2012-01-01,2012,high,claude,45000,claude,Original single release.,2026-09-26T14:14:39.831Z
+70Vdd1gx5tn84jkAU31ASv,Sexy And I Know It,LMFAO,Sorry For Party Rocking,199480,2011-01-01,2011,high,claude,45000,claude,Original album release.,2026-09-26T14:14:39.831Z
+0pBMFlAy7mQeUMQKaN4y8x,Sexy Bitch (feat. Akon),David Guetta; Akon,One More Love,195853,2011-08-05,2009,high,claude,40000,claude,"Original 2009 single, Spotify date is later compilation.",2026-09-26T14:14:39.831Z
+3DCGSpaVqlWYL4NBNvX6bh,Gedeon Bácsi,Szécsi Pál,Égi Trió (Szécsi - Máté - Ihász Válogatás),223746,2007-11-20,1974,low,claude_web,45000,heuristic,Estimated original 1970s release by Szécsi Pál; this is a 2007 compilation reissue.,2026-09-26T14:16:22.908Z
+1Y4yr3lzCoV0I4m21W5LWB,BOTRÁNY,VINI,VINNER,146666,2026-02-06,2025,high,claude_web,45000,heuristic,"Originally released as a single on 9 Dec 2025, later included on VINNER (2026).",2026-11-04T16:52:29.137Z
+1zFfjFFvP79bjM9liTxQ2q,Ne szívjál füvet 2020,Rózsaszín Pittbull,"25. Avagy kételkedem, tehát vagyok",139880,2020-09-01,2020,medium,claude,45000,heuristic,2020 version of a song,2026-11-04T16:51:20.422Z
+2p7H2cVPAxtZd5FI1jf23u,Tibet,ARTBAT; Argy; Zafrir,New World,403676,2024-03-15,2024,medium,claude,45000,heuristic,Album release,2026-11-04T16:51:20.422Z
+0UOxp1BpnD8uPQMKU4wKjz,I Shot The Sheriff,Eric Clapton,461 Ocean Blvd. (Deluxe Edition),263746,1974-07-01,1974,high,claude,40000,claude,"Original 1974 album, deluxe reissue",2026-11-04T16:51:20.422Z
+734dz1YaFITwawPpM25fSt,Je veux,Zaz,Zaz,215933,2010-05-10,2010,high,claude,30000,claude,Debut single/album,2026-11-04T16:51:20.422Z
+700bSFpIk2c67VK2XOREpz,'68 - Subotage Remix,Anima Sound System; Subotage,Remixes,408188,2026-05-29,2018,high,claude_web,45000,heuristic,"Subotage's 2018 remix of Anima Sound System's 1997 track '68, released on #SZABAD ('68 Remixes).",2026-11-04T16:52:26.270Z
+1LIvdWNdKmHvU0FJvw2diN,Big City Life,Luude; Mattafix,Big City Life,146711,2022-06-16,2004,medium,claude,30000,claude,"Mattafix original 2005, Luude remix 2022 but recording dates to original song",2026-11-04T16:51:20.422Z
+3f5yHxt0K0pGmAu2wyOzz1,Csavargó,Döndi Duó,Csavargó,266304,2023-03-24,2023,medium,claude,45000,heuristic,Album release,2026-11-04T16:51:20.422Z
+4X66U6SUjvZqiKYIpCWXnq,Freeze,Kygo,Freeze,487359,2022-05-06,2022,high,claude,60000,claude,Single release,2026-11-04T16:51:20.422Z
+2tpWsVSb9UEmDRxAl1zhX1,Counting Stars,OneRepublic,Native,257265,2013-01-01,2013,high,claude,55000,claude,Native album track,2026-11-04T16:51:20.423Z
+1hwJKpe0BPUsq6UUrwBWTw,Boulevard of Broken Dreams,Green Day,Boulevard of Broken Dreams,261266,2004,2004,high,claude,40000,claude,Original single from American Idiot era,2026-11-04T16:51:20.423Z
+3yfqSUWxFvZELEM4PmlwIR,The Real Slim Shady,Eminem,The Marshall Mathers LP,284200,2000-05-23,2000,high,claude,45000,claude,Marshall Mathers LP single,2026-11-04T16:51:20.424Z
+2Nud4rJiFIdg8Nq5PjPo5N,Királylány,Hooligans,Szenzáció,290666,2003-01-01,2003,medium,claude,45000,heuristic,Album release,2026-11-04T16:51:20.424Z
+3hYVyu62CQCqzGNtI97JP4,Nika se perimeno,Gjon Delhusa,Sláger Slágerek 4.,217426,2000-10-01,1984,high,claude_web,45000,heuristic,Originally released 1984 on Hungaroton (Útravaló 2); 2000 date is a compilation reissue.,2026-11-04T16:52:51.703Z
+2kbuEenhJM4KQxgMXmMa0n,"Ragadom, Dagadom, Dagad-E",Hip Hop Boyz,3,233000,1996-01-04,1996,medium,claude,45000,heuristic,Original album release,2026-11-04T16:51:20.424Z
+3UYSTypsmEvWcsIhXKAzuA,Bringakirály,Aljas Kúszóbab,Térdelj Le és Szeress,169103,2003-09-01,2003,medium,claude,45000,heuristic,Original album release,2026-11-04T16:51:20.424Z
+5fwSHlTEWpluwOM0Sxnh5k,Pepas,Farruko,Pepas,287120,2021-06-24,2021,high,claude,45000,claude,Single release,2026-11-04T16:51:20.424Z
+1XHTi9KUGbQwCBvJdT3NXt,Hisz sztori - Kis kece,Akkezdet Phiai,Kottazűr,310295,2010-04-20,2010,medium,claude,45000,heuristic,Album release,2026-11-04T16:51:20.424Z
+0zP3v2RUGMezZB98mEEZLA,A nagy ho-ho-ho-horgasz,100 Folk Celsius,A nagy ho-ho-horgász,142053,2015-07-01,1983,medium,claude_web,45000,heuristic,Spotify date is a reissue/compilation; original 100 Folk Celsius recording dates to early 1980s.,2026-11-04T16:52:51.345Z
+4qDpLaFGf5ampf2DXD2TMA,Where You Are,John Summit; HAYLA,Where You Are,236000,2023-03-03,2023,high,claude,45000,claude,Single release,2026-11-04T16:51:20.424Z
+0upFohXrGxIIAjyaJmCkMU,"Tokyo Drift (Fast & Furious) - From ""The Fast And The Furious: Tokyo Drift"" Soundtrack",Teriyaki Boyz,Tokyo Drift (Fast & Furious),255946,2006-01-01,2006,high,claude,40000,claude,From Tokyo Drift soundtrack 2006.,2026-11-04T16:51:21.299Z
+6Q44rxzH39y2tjic98Spo5,Fergalicious,Fergie; will.i.am,The Dutchess,292373,2006-09-13,2006,high,claude,44000,claude,Single from The Dutchess.,2026-11-04T16:51:21.299Z
+0C4ejWmOTMv8vuYj85mf8m,S&M,Rihanna,Loud,243533,2010-11-16,2010,high,claude,48000,claude,"From Loud, 2010.",2026-11-04T16:51:21.299Z
+5q0EXnBYyeCdXD72FzJxH0,Illusion,Dua Lipa,Radical Optimism,188143,2024-05-03,2024,high,claude,45000,heuristic,From Radical Optimism 2024.,2026-11-04T16:51:21.299Z
+12KUFSHFgT0XCoiSlvdQi4,Break Free,Ariana Grande; Zedd,My Everything (Deluxe),214840,2014-08-22,2014,high,claude,55000,claude,Single released 2014.,2026-11-04T16:51:21.299Z
+235LXPXfi0SmOaS9TaCh3c,Teenage Dream,Katy Perry,Teenage Dream,227741,2010-08-24,2010,high,claude,41000,claude,Title track single 2010.,2026-11-04T16:51:21.299Z
+4wTvw1dBiPXNiHTh0zzpcI,B2b,Charli xcx,BRAT,178579,2024-06-07,2024,high,claude,45000,heuristic,From BRAT 2024.,2026-11-04T16:51:21.299Z
+1DwscornXpj8fmOmYVlqZt,Stateside + Zara Larsson,PinkPantheress; Zara Larsson,Fancy Some More?,184761,2025-10-10,2025,medium,claude,45000,heuristic,New 2025 release.,2026-11-04T16:51:21.299Z
+7EU6h6sSFSCnacnMjcJkb7,Freak It,Kim Petras,Detour,185172,2026-05-29,2025,high,claude_web,45000,heuristic,"Originally released as a single on July 25, 2025, later included on the 2026 album Detour.",2026-11-04T16:53:06.745Z
+4GvIHtWAavGmq5WkWpvroZ,365 featuring shygirl,Charli xcx; Shygirl,365 featuring shygirl,121273,2024-10-10,2024,high,claude,42446,heuristic,Single from Brat era 2024.,2026-11-04T16:51:21.299Z
+5H1sKFMzDeMtXwND3V6hRY,JUMP,BLACKPINK,JUMP,164718,2025-07-11,2025,medium,claude,45000,heuristic,2025 single by BLACKPINK.,2026-11-04T16:51:21.299Z
+0CySZwyRJ0vyUqtSjM9i2k,Club classics,Charli xcx,BRAT,153526,2024-06-07,2024,high,claude,45000,heuristic,From BRAT 2024.,2026-11-04T16:51:21.299Z
+1WmBVbFmLt0w6zPP37TeCG,Illegal,PinkPantheress,Fancy That,149666,2025-05-09,2025,medium,claude,45000,heuristic,2025 album track.,2026-11-04T16:51:21.299Z
+66hayvUbTotekKU3H4ta1f,Where Are Ü Now (with Justin Bieber),Jack Ü; Skrillex; Diplo; Justin Bieber,Skrillex and Diplo present Jack Ü,250285,2015-02-24,2015,high,claude,53000,claude,Jack Ü/Bieber hit 2015.,2026-11-04T16:51:21.299Z
+4IoSgVUcjkItkgWlhm2CIp,Club classics featuring bb trickz,Charli xcx; Bb trickz,Club classics featuring bb trickz,174325,2024-10-10,2024,high,claude,45000,heuristic,Remix single late 2024.,2026-11-04T16:51:21.299Z
+5wn3nqc8vCGoNJU96N0fDb,Daddy AF,Slayyyter,Slayyyter,151866,2019-09-17,2019,high,claude,40000,claude,Debut album track 2019.,2026-11-04T16:51:21.299Z
+1VWiDyYTrqQhhmnWANWkFa,SaWaDiKa,LISA,SaWaDiKa,188531,2026-09-02,2026,high,claude_web,45000,heuristic,"Lead single released Sept 3, 2026 ahead of Press Play EP.",2026-11-04T16:53:05.658Z
+01vCzM84c5JLSkG2iXC9VZ,WE ON GO,BIA,WE ON GO,168533,2025-05-02,2025,medium,claude,45000,heuristic,2025 single by BIA.,2026-11-04T16:51:21.299Z
+6LEWAbzPaf7F3JAHyNjueF,Land Rover,Janesco,Land Rover,155454,2024-09-27,2024,medium,claude,45000,heuristic,2024 single release.,2026-11-04T16:51:21.299Z
+4BKwL01BbgJ7dFQ0FNvPpc,Alkohol,young B!TE; 0xy Beat$,A legnagyobb slágerek,188852,2023-08-04,2023,low,claude_web,45000,heuristic,"Likely originally from a 2022-2023 young B!TE & 0xy Beat$ release, compiled into 2023 greatest hits.",2026-11-04T16:53:38.775Z
+0azC730Exh71aQlOt9Zj3y,This Is What You Came For,Calvin Harris; Rihanna,This Is What You Came For,221900,2016-04-29,2016,high,claude,48000,claude,Original single release,2026-11-04T16:51:21.352Z
+7ef4DlsgrMEH11cDZd32M6,One Kiss (with Dua Lipa),Calvin Harris; Dua Lipa,One Kiss (with Dua Lipa),214846,2018-04-06,2018,high,claude,30000,claude,Original single release,2026-11-04T16:51:21.352Z
+5Hijdt7rmbj9fUJdXEs6Nz,(It Goes Like) Nanana,Peggy Gou,(It Goes Like) Nanana,367613,2023-09-29,2023,high,claude,45000,claude,Original single release,2026-11-04T16:51:21.352Z
+0IsIY8pfu1yaGkPUD7pkDx,Guess featuring billie eilish,Charli xcx; Billie Eilish,Brat and it’s completely different but also still brat,143330,2024-10-11,2024,high,claude,30000,claude,Original album track,2026-11-04T16:51:21.352Z
+20Y4EAmSXru3foatDg4OqN,LET'S GO,Jaden Bojsen; Sami Brielle,LET'S GO,193091,2024-07-05,2024,medium,claude,45000,heuristic,Original single release,2026-11-04T16:51:21.352Z
+0lwyzp7GppQxv0Eu6wRkUo,Satisfaction,David Guetta; Benny Benassi,Satisfaction,155676,2022-08-12,2022,medium,claude,45000,heuristic,"New collab single, distinct from Benassi's earlier 'Satisfaction'",2026-11-04T16:51:21.352Z
+5h68SoVFGleijCtjEja3xG,365,Charli xcx,BRAT,203618,2024-06-07,2024,high,claude,40000,claude,Original album track,2026-11-04T16:51:21.352Z
+7DY756WOLyOz2Xnhw4EFiC,São Paulo (feat. Anitta),The Weeknd; Anitta,Hurry Up Tomorrow,301623,2025-01-31,2025,high,claude,45000,heuristic,Original album track,2026-11-04T16:51:21.352Z
+5TFD2bmFKGhoCRbX61nXY5,NUEVAYoL,Bad Bunny,DeBÍ TiRAR MáS FOToS,183685,2025-01-05,2025,high,claude,45000,heuristic,Original album track,2026-11-04T16:51:21.352Z
+5wA5mA9v9lPxAaSg1FagG6,Big And Chunky,will.i.am,Madagascar: Escape 2 Africa (Music From The Motion Picture),201640,2008-11-04,2008,medium,claude,45000,heuristic,Soundtrack original release,2026-11-04T16:51:21.352Z
+0ByMNEPAPpOR5H69DVrTNy,Don't Stop The Music,Rihanna,Good Girl Gone Bad: Reloaded,267080,2008-06-02,2007,high,claude,50000,claude,"Originally on Good Girl Gone Bad 2007, reissued on Reloaded 2008",2026-11-04T16:51:21.352Z
+37qlkp5VImuuYcXZI6aiam,#thatPOWER,will.i.am; Justin Bieber,#willpower,279506,2013-01-01,2013,high,claude,60000,claude,Original single/album release,2026-11-04T16:51:21.352Z
+7e1h7rqNB0BBC2fUuWEEFe,Who's That Chick? (feat. Rihanna),David Guetta; Rihanna,One More Love,201040,2010-11-22,2010,high,claude,40000,claude,Original album track,2026-11-04T16:51:21.352Z
+6Rb0ptOEjBjPPQUlQtQGbL,Hotel Room Service,Pitbull,Pitbull Starring In Rebelution,237640,2009-08-31,2009,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:21.352Z
+5AGQSF0ytihJyt96K5vW9d,Heartbeat,Childish Gambino,Camp,269840,2011-11-15,2011,high,claude,55000,claude,Original album track,2026-11-04T16:51:21.352Z
+4NeOWqHmlrGRuBvsLJC9rL,My Love (feat. T.I.),Justin Timberlake; T.I.,FutureSex/LoveSounds Deluxe Edition,276160,2006-09-13,2006,high,claude,50000,claude,Original FutureSex/LoveSounds release,2026-11-04T16:51:21.352Z
+0eaVIYo2zeOaGJeqZ5TwYz,No Pole,Don Toliver,Love Sick (Deluxe),187613,2023-02-28,2023,medium,claude,45000,heuristic,"Deluxe edition addition, likely same-year release",2026-11-04T16:51:21.352Z
+3JsydWaf2Ev4ehaLUjj3SY,Confident,Justin Bieber; Chance the Rapper,Journals,248133,2014-05-13,2014,high,claude,50000,claude,Original album track,2026-11-04T16:51:21.352Z
+6mz1fBdKATx6qP4oP1I65G,Pony,Ginuwine,R&B: From Doo-Wop To Hip-Hop,251733,1999-10-08,1996,high,claude,40000,claude,"Originally released on Ginuwine...The Bachelor 1996, compilation date misleading",2026-11-04T16:51:21.352Z
+4Tn2llBm1g0UlWctmgPL8Z,Shut Up And Drive,Rihanna,Good Girl Gone Bad: Reloaded,212280,2008-06-02,2007,high,claude,45000,claude,"Originally on Good Girl Gone Bad 2007, reissued on Reloaded 2008",2026-11-04T16:51:21.352Z
+1OobNEKHtm5MteLNbLOmge,Parasztechno,Csángálló,Hălandár,201397,2022-02-02,2022,high,claude_web,45000,heuristic,Original 2022 album release confirmed by multiple sources.,2026-11-04T16:53:21.761Z
+1zi7xx7UVEFkmKfv06H8x0,One Dance,Drake; Wizkid; Kyla,Views,173986,2016-05-06,2016,high,claude,36000,claude,Lead single from Views,2026-11-04T16:51:32.668Z
+7Feaw9WAEREY0DUOSXJLOM,Summer Days (feat. Macklemore & Patrick Stump of Fall Out Boy),Martin Garrix; Macklemore; Fall Out Boy,Summer Days (feat. Macklemore & Patrick Stump of Fall Out Boy),163804,2019-04-25,2019,high,claude,45000,claude,Single release,2026-11-04T16:51:32.668Z
+1vvNmPOiUuyCbgWmtc6yfm,My Way,Calvin Harris,My Way,219159,2016-09-16,2016,high,claude,45000,claude,Original single,2026-11-04T16:51:32.668Z
+7jEyX4bqaCSdMN4D4JNnVj,Mama,Jonas Blue; William Singe,Blue,184133,2018-11-09,2018,high,claude,40000,claude,Original single release,2026-11-04T16:51:32.668Z
+79JBjIq90BrQ8Ws0pUhlzD,Mad Love,Mabel,Mad Love,169813,2019-06-07,2019,high,claude,40000,claude,Original single,2026-11-04T16:51:32.668Z
+6Knv6wdA0luoMUuuoYi2i1,My House,Flo Rida,My House,192190,2015-04-07,2015,medium,claude,45000,heuristic,Single from My House album,2026-11-04T16:51:32.668Z
+7EVk9tRb6beJLTHrg6AkY9,Tuesday,Burak Yeter; Danelle Sandoval,Tuesday (feat. Danelle Sandoval),241874,2016-09-02,2016,high,claude,45000,claude,Original single,2026-11-04T16:51:32.668Z
+5nujrmhLynf4yMoMtj8AQF,Levitating (feat. DaBaby),Dua Lipa; DaBaby,Future Nostalgia,203064,2020-03-27,2020,high,claude,37000,claude,From Future Nostalgia,2026-11-04T16:51:32.668Z
+7CHi4DtfK4heMlQaudCuHK,Lose Control,MEDUZA; Becky Hill; Goodboys,Lose Control,168387,2019-10-11,2019,high,claude,40000,claude,Original single,2026-11-04T16:51:32.668Z
+4raMIjIjMc8JohHth7l9lG,Bruises - Steve Void Remix,Lewis Capaldi; Steve Void,Bruises EP,212280,2019-09-27,2019,medium,claude,45000,heuristic,Remix of 2019 original song (Bruises originally 2019),2026-11-04T16:51:32.668Z
+2V4bv1fNWfTcyRJKmej6Sj,Cooler Than Me - Single Mix,Mike Posner; Gigamesh,31 Minutes to Takeoff,213293,2010-08-09,2009,medium,claude,45000,heuristic,"Original single released 2009-2010, single mix",2026-11-04T16:51:32.668Z
+6M6Tk58pQvABy6ru66dY3d,No Money,Galantis,The Aviary,191293,2017-09-15,2017,high,claude,35000,claude,From The Aviary,2026-11-04T16:51:32.668Z
+0vbtURX4qv1l7besfwmnD8,I Took A Pill In Ibiza - Seeb Remix,Mike Posner; Seeb,"At Night, Alone.",197933,2016-05-06,2015,medium,claude,45000,heuristic,"Seeb remix released 2015, original 2015 too",2026-11-04T16:51:32.668Z
+1X0AvW2wtoDeuluMYqJMdH,Háborgó mélység 2,Lotfi Begi; Burai,Háborgó mélység 2,187118,2020-04-25,2020,high,claude_web,45000,heuristic,2020 single release confirmed by search; start point estimated.,2026-11-04T16:53:35.395Z
+0TDLuuLlV54CkRRUOahJb4,Titanium (feat. Sia),David Guetta; Sia,Nothing but the Beat (Ultimate Edition),245040,2012-12-07,2011,high,claude,60000,claude,"Original single 2011, Ultimate Edition is reissue",2026-11-04T16:51:32.668Z
+6YUTL4dYpB9xZO5qExPf05,Summer,Calvin Harris,Motion,222533,2014-10-31,2014,high,claude,30000,claude,Original single from Motion,2026-11-04T16:51:32.668Z
+0b6wdul3A5sQNpIOv03OxP,Ocean Drive,Duke Dumont,Ocean Drive,206320,2015-07-31,2015,high,claude,40000,claude,Original single,2026-11-04T16:51:32.668Z
+3wjZqCMNYzxSYrmP7BRZai,"Me, Myself & I - Viceroy Remix",G-Eazy; Bebe Rexha; Viceroy,"Me, Myself & I (Viceroy Remix)",263400,2016-03-25,2014,medium,claude,45000,heuristic,"Original song 2014, Viceroy remix later",2026-11-04T16:51:32.668Z
+3tjFYV6RSFtuktYl3ZtYcq,Mood (feat. iann dior),24kGoldn; iann dior,Mood (feat. iann dior),140525,2020-07-24,2020,high,claude,30000,claude,Original single,2026-11-04T16:51:32.668Z
+2JbO1rep5Um3RAKB8szQrR,Barking,Ramz,Blockbuster,204826,2019-05-17,2018,medium,claude,45000,heuristic,Original single release predates album,2026-11-04T16:51:32.810Z
+43XsnT2iaUxlfE90ZEE7ip,"Emlékszem, Sopronban (a VOLT Fesztivál himnusza)",Wellhello; Halott Pénz,"Emlékszem, Sopronban (A Volt Fesztivál himnusza)",210483,2015-05-21,2015,high,claude,50000,claude,,2026-11-04T16:51:32.810Z
+0uL88Lp7C6i2WGHub1zrJ9,Later Bitches,The Prince Karma,Later Bitches,247976,2018-05-25,2018,high,claude,40000,claude,,2026-11-04T16:51:32.810Z
+28jHD8xBLnN8esbroQ6zz8,Let's Get It Started,Black Eyed Peas,Summer Party,227880,2007-01-01,2004,high,claude,40000,claude,Original from Elephunk album,2026-11-04T16:51:32.810Z
+6kQz6t5z1FK4uohPh8Kd73,Let's Get Loud,Jennifer Lopez,On The 6,238226,1999-04-20,1999,high,claude,45000,claude,,2026-11-04T16:51:32.810Z
+6EgK65rlpSmPbw8V1Re6ZI,GO STUPID GO CRAZY,Adam Oh; BangerOfTheDay,GO STUPID GO CRAZY,115501,2019-11-22,2019,medium,claude,40425,heuristic,,2026-11-04T16:51:32.810Z
+5hmcw6bW5V24CvJqsz87We,On My Mind,Diplo; SIDEPIECE,On My Mind,189268,2020-03-05,2020,high,claude,30000,claude,,2026-11-04T16:51:32.810Z
+4cG7HUWYHBV6R6tHn1gxrl,Friday (feat. Mufasa & Hypeman) - Dopamine Re-Edit,Riton; Nightcrawlers; Mufasa & Hypeman; Mufasa; Dopamine,Friday (feat. Mufasa & Hypeman) [Dopamine Re-Edit],169153,2021-01-15,1996,medium,claude,45000,heuristic,"Original Nightcrawlers song from 1995/96, this is a 2021 re-edit",2026-11-04T16:51:32.810Z
+3bidbhpOYeV4knp8AIu8Xn,Can't Hold Us (feat. Ray Dalton),Macklemore; Ryan Lewis; Macklemore & Ryan Lewis; Ray Dalton,The Heist,258342,2012-10-09,2012,high,claude,55000,claude,,2026-11-04T16:51:32.810Z
+2DhtvMwx2VMsWYcwTA6TRu,Tequila - Radio Edit,Willcox,Tequila,189677,2018-05-22,2018,high,claude,30000,claude,,2026-11-04T16:51:32.810Z
+1or5gwryVz1DZX635sdGWF,You're Ma Chérie (DJ Antoine vs Mad Mark 2k13 Radio Edit),DJ Antoine; Pitbull,Sky Is the Limit,191549,2013-02-13,2013,medium,claude,45000,heuristic,2k13 remix of earlier DJ Antoine track,2026-11-04T16:51:32.810Z
+7sPxuLo7AQs4kj5mwISVtX,Hello Lányok,Halott Pénz; Diaz; Mentha,Szólj Anyunak Hogy A Városban Vagyok,235154,2013,2013,medium,claude,45000,heuristic,,2026-11-04T16:51:32.810Z
+4kpxST4KeexaqjgiSqwLgM,Gimme Gimme Gimme (a man after midnight),Syzz,Gimme Gimme Gimme (a man after midnight),152682,2020-02-27,2020,medium,claude,45000,heuristic,Cover of Pet Shop Boys song,2026-11-04T16:51:32.810Z
+5fRvePkRGdpn2nKacG7I6d,Coco Jamboo,Mr. President,We See the Same Sun,218733,1996-05-17,1996,high,claude,30000,claude,,2026-11-04T16:51:32.810Z
+4QNpBfC0zvjKqPJcyqBy9W,Give Me Everything (feat. Nayer),Pitbull; AFROJACK; Ne-Yo; Nayer,Planet Pit (Deluxe Version),252306,2011-06-17,2011,high,claude,40000,claude,,2026-11-04T16:51:32.810Z
+7zc3J2gTnGj9AQrO9xxPqP,Sexy Chick (feat. Akon),David Guetta; Akon,The Best Chart Album in the World... Ever!,194346,2012-04-16,2009,high,claude,45000,claude,"Original 2009 single, this is a compilation",2026-11-04T16:51:32.810Z
+6f3Slt0GbA2bPZlz0aIFXN,The Business,Tiësto,The Business,164000,2020-09-16,2020,high,claude,30000,claude,,2026-11-04T16:51:32.810Z
+1aLtK5qIxGQbrpmDgf7BLC,Ne Is Figyelj Rám - Necc Remix,Fish!,Idő Van,175625,2016-03-14,2016,medium,claude,45000,heuristic,,2026-11-04T16:51:32.810Z
+1lr5prHQn7Q766Ix6eGRKK,Freed from Desire (feat. Indiiana),Drenchill; Indiiana,Freed from Desire (feat. Indiiana),161453,2018-11-09,2018,high,claude,30000,claude,,2026-11-04T16:51:32.810Z
+2E82VLSCocIcymHDHoMHyr,Dancing In The Moonlight (feat. NEIMY) - PBH & Jack Sunset Remix Radio Edit,Jubël; NEIMY; PBH & JACK,Dancing In The Moonlight (feat. NEIMY) [PBH & Jack Sunset Remix Radio Edit],136320,2018-08-17,2018,high,claude,25000,claude,Remix of Toploader's 1999 cover but this version's own release year,2026-11-04T16:51:32.810Z
+2dmZy75CTSv6BFo7IbO0eK,Mr. Saxobeat,Klaas,Mr. Saxobeat,151181,2020-02-21,2010,medium,claude,30000,claude,"Klaas remix original from 2010, this is a re-release",2026-11-04T16:51:32.868Z
+2CEgGE6aESpnmtfiZwYlbV,Dynamite,Taio Cruz,The Rokstarr Hits Collection,202613,2010-01-01,2010,high,claude,40000,claude,Original single release 2010,2026-11-04T16:51:32.868Z
+3vrm4dNThrhQ0BArrLIUOV,Somebody's Watching Me,Chico Rose; 71 Digits,Somebody's Watching Me,176640,2020-04-17,2020,medium,claude,45000,heuristic,New recording/remix,2026-11-04T16:51:32.869Z
+2woZDcgHTSK51f3UKuTGFj,Mizu,Fluor,Lájk,204160,2010-04-01,2010,medium,claude,45000,heuristic,Album track,2026-11-04T16:51:32.869Z
+51VGufKIcDTooIr4WZzegi,Can't Get You Out Of My Head,Ugg'A,Can't Get You Out Of My Head,173000,2019-02-27,2019,medium,claude,45000,heuristic,Cover version,2026-11-04T16:51:32.869Z
+4w8niZpiMy6qz1mntFA5uM,"Taki Taki (with Selena Gomez, Ozuna & Cardi B)",DJ Snake; Selena Gomez; Ozuna; Cardi B,"Taki Taki (with Selena Gomez, Ozuna & Cardi B)",212500,2018-09-28,2018,high,claude,45000,claude,Original single release,2026-11-04T16:51:32.869Z
+4vtPjmwiNXDg7DOfB3gLet,Megmondtam,T. Danny,Megmondtam,196285,2020-01-07,2020,medium,claude,45000,heuristic,Single release,2026-11-04T16:51:32.869Z
+6cx06DFPPHchuUAcTxznu9,Head & Heart (feat. MNEK),Joel Corry; MNEK,Head & Heart (feat. MNEK),166028,2020-07-03,2020,high,claude,35000,claude,Original single release,2026-11-04T16:51:32.869Z
+3bC1ahPIYt1btJzSSEyyrF,Whistle,Flo Rida,Wild Ones,224653,2012-06-22,2012,high,claude,45000,claude,Original album/single release,2026-11-04T16:51:32.869Z
+5xYC48nOppVemY6U5GRGTb,Memories (feat. Kid Cudi),David Guetta; Kid Cudi,One More Love,210853,2010-11-22,2019,medium,claude,45000,heuristic,Actual original single release later than compilation date suggests,2026-11-04T16:51:32.869Z
+7w1RxkQtEwKYEoyQuaxfXW,Mi Gente - Hugel Remix,J Balvin; Willy William; HUGEL,Mi Gente (Hugel Remix),208773,2017-11-03,2017,high,claude,40000,claude,Remix of 2017 original Mi Gente,2026-11-04T16:51:32.869Z
+6DCZcSspjsKoFjzjrWoCdn,God's Plan,Drake,Scorpion,198973,2018-06-29,2018,high,claude,30000,claude,Original single release,2026-11-04T16:51:32.869Z
+69bHJ9qs5FrUJbKP8xU8uZ,Disco Inferno,50 Cent,The Massacre,214226,2005-03-03,2005,high,claude,40000,claude,Original album release,2026-11-04T16:51:32.869Z
+51Fjme0JiitpyXKuyQiCDo,Lalala,Y2K; bbno$,Lalala,160626,2019-06-28,2019,high,claude,30000,claude,Original single release,2026-11-04T16:51:32.869Z
+3bUHooZBqizT76WOEog0yM,Partyarc,Fluor; SP,Lájk,176000,2010-04-01,2010,medium,claude,45000,heuristic,Album track,2026-11-04T16:51:32.869Z
+3itAdIDLIwKskzx3bRIKrx,Welcome To St. Tropez - DJ Antoine vs Mad Mark Radio Edit,DJ Antoine; .; Kalenna,2011 (Continous DJ-Mix),194583,2011-05-27,2010,medium,claude,45000,heuristic,Original single release earlier than this remix compilation,2026-11-04T16:51:32.869Z
+1geovaCdfs5fSa4NNgFPVe,Bella Ciao,Hardwell; Maddix,Bella Ciao,203769,2018-08-17,2018,high,claude,35000,claude,Original single release,2026-11-04T16:51:32.869Z
+5AEs83CYoPApEjYEJGbTuJ,Party Till We Die (feat. Andrew W.K.),MAKJ; Timmy Trumpet; Andrew W.K.,Party Till We Die (feat. Andrew W.K.),158554,2016-09-26,2016,high,claude,35000,claude,Original single release,2026-11-04T16:51:32.869Z
+4ekDggjElGJX9kNSOtnbVf,Infinity - Dubdogz & Bhaskar Edit,Dubdogz; Bhaskar,Infinity (Dubdogz & Bhaskar Edit),196000,2020-01-31,2020,medium,claude,45000,heuristic,Edit of original track,2026-11-04T16:51:32.869Z
+0vrf1NID7s25S8ISHVZlQM,Budán Vagy Pesten,Bruno X Spacc,Rookies,136742,2020-06-24,2020,medium,claude,45000,heuristic,Single release,2026-11-04T16:51:32.869Z
+0CAfXk7DXMnon4gLudAp7J,Low (feat. T-Pain),Flo Rida; T-Pain,Mail on Sunday,231400,2008-03-17,2007,high,claude,45000,claude,"Single released late 2007, album 2008",2026-11-04T16:51:44.672Z
+0Oe49j06Bjrxs8PltuVeaW,On The Floor - Radio Edit,Jennifer Lopez; Pitbull,On The Floor,230906,2011-02-18,2011,high,claude,45000,claude,Original single release,2026-11-04T16:51:44.672Z
+0Ph6L4l8dYUuXFmb71Ajnd,Livin' la Vida Loca,Ricky Martin,Ricky Martin,243160,1999,1999,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:44.672Z
+6LcauUZjF1eXQrgqMUecHX,Ayy Macarena,Tyga,Ayy Macarena,131606,2019-11-13,2019,high,claude,35000,claude,Original single,2026-11-04T16:51:44.672Z
+0qaWEvPkts34WF68r8Dzx9,Turn Me On (feat. Vula),Riton; Oliver Heldens; Vula,Turn Me On (feat. Vula),208473,2019-09-13,2019,high,claude,50000,claude,Original single,2026-11-04T16:51:44.672Z
+0GiwV6v3AgJfdu59tj719Y,Pump It Up,Endor,Pump It Up,150635,2019-09-13,2019,medium,claude,45000,heuristic,Endor single release,2026-11-04T16:51:44.672Z
+49ou9vBZLTCi4TYoYzR3F9,Calabria 2007 - Radio Edit,Enur; Natasja,Calabria 2007,233480,2007,2007,high,claude,45000,claude,2007 radio edit of original Calabria,2026-11-04T16:51:44.672Z
+6CHLsW2PR97HrXoha4EYMo,Can't Stop Playing (Oliver Heldens Vocal Edit),Tonia; The Beat,Chartbreaker Vol. 11,157680,2015-08-28,2015,medium,claude,45000,heuristic,Oliver Heldens vocal edit release,2026-11-04T16:51:44.672Z
+5R9a4t5t5O0IsznsrKPVro,Single Ladies (Put a Ring on It),Beyoncé,I AM...SASHA FIERCE,193213,2008-11-17,2008,high,claude,55000,claude,Original single release,2026-11-04T16:51:44.672Z
+6S3echEcEnGl2nZNRoqXcj,Voulez-Vous - From 'Mamma Mia!' Original Motion Picture Soundtrack,Cast of Mamma Mia! The Movie; Philip Michael; Christine Baranski; Julie Walters; Stellan Skarsgård,Mamma Mia! The Movie Soundtrack,275133,2008-01-01,2008,high,claude,50000,claude,"Mamma Mia movie soundtrack cover, distinct recording",2026-11-04T16:51:44.672Z
+5D2mYZuzcgjpchVY1pmTPh,Candy Shop,50 Cent; Olivia,The Massacre,209106,2005-03-03,2005,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:44.672Z
+2kQuhkFX7uSVepCD3h29g5,Smack That,Akon; Eminem,Konvicted,212360,2006-01-01,2006,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:44.672Z
+7GHKA8GIMcND6c5nN1sFnD,Sexbomb,Tom Jones; Mousse T.,Reload,211893,1999,1999,high,claude,40000,claude,Original release,2026-11-04T16:51:44.673Z
+2lqgZDZnlXmVZgToWuoC0l,Sax,Fleur East,"Love, Sax and Flashbacks (Deluxe)",236445,2015-12-04,2015,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:44.673Z
+7xOUR4tRfNXMBcSgesqROh,Valami Van A Levegőben,Halott Pénz,Ülni. Örülni. Megőrülni.,211442,2016-03-23,2016,medium,claude,45000,heuristic,Original album release,2026-11-04T16:51:44.673Z
+1fx6P9hxN7kxcCw7wzfGFd,"Hey Baby (Uh, Ah)",Orquesta Poncela,Música de Verbena,200000,2014-07-08,2014,medium,claude_web,45000,heuristic,"Verbena-band cover of 'Hey Baby (Uh, Ah)'; first appeared on this 2014 album.",2026-11-04T16:54:01.706Z
+1pj3RzpA5AoXkZln0NockI,"You're The One That I Want - From ""Grease"" Original Motion Picture Soundtrack",John Travolta; Olivia Newton-John,Grease (Limited Edition),169840,1998-01-01,1978,high,claude,40000,claude,Grease soundtrack original 1978 release,2026-11-04T16:51:44.673Z
+3ZFTkvIE7kyPt6Nu3PEa7V,Hips Don't Lie (feat. Wyclef Jean),Shakira; Wyclef Jean,"Oral Fixation, Vol. 2 (Expanded Edition)",218093,2005-11-28,2006,high,claude,45000,claude,Original single release,2026-11-04T16:51:44.673Z
+3cHyrEgdyYRjgJKSOiOtcS,Timber,Pitbull; Kesha,Global Warming: Meltdown (Deluxe Version),204134,2012,2013,high,claude,35000,claude,Original single release late 2013,2026-11-04T16:51:44.673Z
+3G0yz3DZn3lfraledmBCT0,P.I.M.P.,50 Cent,Get Rich Or Die Tryin',249480,2003-02-06,2003,high,claude,50000,claude,Original single/album release,2026-11-04T16:51:44.673Z
+19eIZmuXlBmLTha1lPHef7,Alors On Danse (feat. Stromae),Dubdogz; Stromae,Alors On Danse (feat. Stromae),168576,2019-05-03,2019,high,claude,30000,claude,"Dubdogz/Stromae remake, original 2019 single",2026-11-04T16:51:45.031Z
+2eRq2jwsZtb0uGH4qUsvT1,Tamam Tamam,Summer Cem,Endstufe (Deluxe Edition),147120,2018-07-27,2018,medium,claude,45000,heuristic,From Endstufe deluxe edition 2018,2026-11-04T16:51:45.031Z
+6i7zAdNhzUN2k1HcrBxPHG,Head Shoulders Knees & Toes (feat. Norma Jean Martine),Ofenbach; Quarterhead; Norma Jean Martine,Head Shoulders Knees & Toes (feat. Norma Jean Martine),156960,2020-05-08,2020,high,claude,35000,claude,Original single release,2026-11-04T16:51:45.031Z
+1CmUZGtH29Kx36C1Hleqlz,Thrift Shop (feat. Wanz),Macklemore & Ryan Lewis; Macklemore; Ryan Lewis; Wanz,Thrift Shop (feat. Wanz),235613,2013-01-14,2012,high,claude,42000,claude,"Originally released 2012, charted 2013",2026-11-04T16:51:45.031Z
+2ekn2ttSfGqwhhate0LSR0,New Rules,Dua Lipa,Dua Lipa (Deluxe),209320,2017-06-02,2017,high,claude,45000,claude,Original single/album release,2026-11-04T16:51:45.031Z
+22mek4IiqubGD9ctzxc69s,How Deep Is Your Love,Calvin Harris; Disciples,How Deep Is Your Love,212495,2015-07-17,2015,high,claude,40000,claude,Original single release,2026-11-04T16:51:45.031Z
+7ycWLEP1GsNjVvcjawXz3z,Praise The Lord (Da Shine) (feat. Skepta),A$AP Rocky; Skepta,TESTING,205813,2018-05-25,2018,high,claude,40000,claude,Original album release,2026-11-04T16:51:45.031Z
+5pZDYdwuEWlCT2Rs7mNyvW,Amikor Feladnád,Halott Pénz,Amikor Feladnád,198347,2019-04-04,2019,medium,claude,45000,heuristic,Original single release,2026-11-04T16:51:45.031Z
+58q2HKrzhC3ozto2nDdN4z,I Like It,Cardi B; Bad Bunny; J Balvin,Invasion of Privacy,253390,2018-04-06,2018,high,claude,45000,claude,Original album single,2026-11-04T16:51:45.031Z
+0Ei1aBiIELwXmUcIZDETOi,Pesetas,Rilès,Pesetas,193561,2017-05-29,2017,medium,claude,45000,heuristic,Original single release,2026-11-04T16:51:45.031Z
+6WrI0LAC5M1Rw2MnX2ZvEg,Don't Start Now,Dua Lipa,Don't Start Now,183290,2019-10-31,2019,high,claude,30000,claude,Original single release,2026-11-04T16:51:45.031Z
+5qmqZ2Fh9dHhDT82afD08n,Hol van az a lány,DR BRS; Fekete Vonat; Halott Pénz; Monkeyneck,Hol van az a lány,219600,2018-08-01,2018,medium,claude,45000,heuristic,Original single release,2026-11-04T16:51:45.031Z
+6osaMSJh9NguagEDQcZaKx,Loco Contigo (feat. J. Balvin & Tyga),DJ Snake; J Balvin; Tyga,Carte Blanche,185194,2019-07-25,2019,high,claude,40000,claude,Original album release,2026-11-04T16:51:45.031Z
+0kPmcPPkjoyfLhUwHLWrk0,Blinding Lights,The Weeknd,After Hours,200040,2020-03-20,2019,high,claude,42000,claude,"Single released Nov 2019, album 2020",2026-11-04T16:51:45.031Z
+0iorfThvp0sgwOB1qcZDk3,Bad Boy (feat. bbno$) - Low Steppa Remix,Yung Bae; Low Steppa; bbno$,Bad Boy (feat. bbno$) [Low Steppa Remix],197419,2020-04-17,2020,medium,claude,45000,heuristic,"Remix of 2019 original, this version 2020",2026-11-04T16:51:45.031Z
+3QvU4PoaVdsWLzlplPtgPd,Cadillac Club Remix - by Skazka Music,MORGENSHTERN; Eldzhey; Skazka Music,Cadillac (Remix Pack),192000,2020-07-17,2020,medium,claude,45000,heuristic,Remix release 2020,2026-11-04T16:51:45.031Z
+02itaCXOdC54J0ISjqqFAp,All Around The World (La La La),R3HAB; A Touch Of Class,All Around The World (La La La),147840,2019-04-05,2017,medium,claude,45000,heuristic,Original single likely earlier than Spotify date,2026-11-04T16:51:45.031Z
+18rHGxr6QDiPieSTo7cUGL,Everytime We Touch - Hardwell & Maurice West Remix,Cascada; Maurice West,Everytime We Touch (Hardwell & Maurice West Remix),216441,2018-08-06,2018,medium,claude,45000,heuristic,Remix release of 2006 original song,2026-11-04T16:51:45.031Z
+4kLLWz7srcuLKA7Et40PQR,I Gotta Feeling,Black Eyed Peas,THE E.N.D. (THE ENERGY NEVER DIES) [Deluxe Version],289133,2009-01-01,2009,high,claude,55000,claude,Original single/album release,2026-11-04T16:51:45.031Z
+2LEF1A8DOZ9wRYikWgVlZ8,Good Feeling,Flo Rida,Wild Ones,248133,2012-06-22,2012,high,claude,40000,claude,Original album release,2026-11-04T16:51:45.031Z
+5ZSNgIREfPZMJQ2ssDQQvW,Erre Még Meghívlak,Halott Pénz; Kőváry Zoli,Ülni. Örülni. Megőrülni.,194199,2016-03-23,2016,medium,claude,45000,heuristic,"Hungarian pop track, original release.",2026-11-04T16:51:45.203Z
+6Mcd2tlwSiqsnMC85DF4Ns,One Kiss (with Dua Lipa),Calvin Harris; Dua Lipa,New Year's Eve - NYE 2018/2019,209040,2018-12-07,2018,high,claude,33000,claude,Original single release April 2018.,2026-11-04T16:51:45.203Z
+0YammaEkYSeo9vQYZ1OwS6,Say My Name,David Guetta; Bebe Rexha; J Balvin,7,198946,2018-09-14,2018,high,claude,45000,claude,Single released earlier in 2018 before album.,2026-11-04T16:51:45.203Z
+2bJvI42r8EF3wxjOuDav4r,Time of Our Lives,Pitbull; Ne-Yo,Globalization,229358,2014-11-24,2014,medium,claude,45000,heuristic,"Album track, no earlier single found.",2026-11-04T16:51:45.203Z
+0KKkJNfGyhkQ5aFogxQAPU,That's What I Like,Bruno Mars,24K Magic,206693,2016-11-18,2016,high,claude,12000,claude,Hook starts almost immediately.,2026-11-04T16:51:45.203Z
+2RhKxrhti1jd1Krzh968Cb,Intoxicated - Radio Edit,Martin Solveig; Good Times Ahead,Intoxicated (Radio Edit),158280,2015-02-23,2015,medium,claude,45000,heuristic,Radio edit of single.,2026-11-04T16:51:45.203Z
+7LqjznQwfrax7MjQXmxqdQ,Jenny from the Block (feat. Jadakiss & Styles P.) - Track Masters Remix,Jennifer Lopez; Jadakiss; Styles P,This Is Me...Then,187840,2002,2002,high,claude,40000,claude,Remix from original album era.,2026-11-04T16:51:45.203Z
+5IaHrVsrferBYDm0bDyABy,Taste (feat. Offset),Tyga; Offset,Taste (feat. Offset),232959,2018-05-16,2018,high,claude,35000,claude,Original single release.,2026-11-04T16:51:45.203Z
+52LJ3hyknOijCrE5gCD0rE,L'Amour Toujours,GIGI D'AGOSTINO,L'Amour Toujours,242053,2001-05-23,1999,medium,claude,45000,heuristic,"Originally released 1999, Spotify date is a later single reissue.",2026-11-04T16:51:45.203Z
+6a8GbQIlV8HBUW3c6Uk9PH,I Know You Want Me (Calle Ocho),Pitbull,Pitbull Starring In Rebelution,237120,2009-10-23,2009,high,claude,40000,claude,Original album single.,2026-11-04T16:51:45.203Z
+0wruS6JEQCGeYrvsCIdG0Z,Right Round (feat. Ke$ha),Flo Rida; Kesha,Right Round,202680,2009-02-09,2009,high,claude,30000,claude,Original single release.,2026-11-04T16:51:45.203Z
+2ynaRz7EuNbDrNrlr3QUjP,Danza Kuduro - Version MTO,Lucenzo; Don Omar,Emigrante Del Mundo (Remastered),216352,2011-12-19,2010,medium,claude,45000,heuristic,"Original release 2010, remastered later.",2026-11-04T16:51:45.203Z
+1gihuPhrLraKYrJMAEONyc,Feel So Close - Radio Edit,Calvin Harris,18 Months,206413,2012-10-29,2011,medium,claude,45000,heuristic,Single preceded album release.,2026-11-04T16:51:45.203Z
+1r299qCKBLgUS9XJ9m1kEx,Moves Like Jagger,Maroon 5; Christina Aguilera,Singles,202640,2015-09-25,2011,high,claude,45000,claude,Original single from Overexposed sessions.,2026-11-04T16:51:45.203Z
+7mitXLIMCflkhZiD34uEQI,Party Rock Anthem,LMFAO; Lauren Bennett; GoonRock,Sorry For Party Rocking,262146,2011-01-01,2011,high,claude,40000,claude,Original single release.,2026-11-04T16:51:45.203Z
+2cZrrQMjB63c0iIugYH9zS,Rain Over Me (feat. Marc Anthony),Pitbull; Marc Anthony,Planet Pit (Deluxe Version),231573,2011-06-17,2011,high,claude,45000,heuristic,Album track from Planet Pit.,2026-11-04T16:51:45.203Z
+44FAj28ivN0HJ0xVYwQ9nL,S&M Remix,Rihanna; Britney Spears,S&M Remix,257293,2011-01-01,2011,medium,claude,45000,heuristic,Remix released alongside original single era.,2026-11-04T16:51:45.203Z
+5rb9QrpfcKFHM1EUbSIurX,Yeah! (feat. Lil Jon & Ludacris),USHER; Lil Jon; Ludacris,Confessions (Expanded Edition),250373,2004-03-23,2004,high,claude,35000,claude,Original single from Confessions.,2026-11-04T16:51:45.203Z
+5HQVUIKwCEXpe7JIHyY734,"Young, Wild & Free (feat. Bruno Mars)",Snoop Dogg; Wiz Khalifa; Bruno Mars,"Young, Wild & Free (feat. Bruno Mars)",207333,2011-10-11,2011,high,claude,40000,claude,Original single release.,2026-11-04T16:51:45.203Z
+3Tu7uWBecS6GsLsL8UONKn,Don't Stop the Party (feat. TJR),Pitbull; TJR,Global Warming: Meltdown (Deluxe Version),206122,2012,2012,medium,claude,45000,heuristic,Original single/album track from Global Warming.,2026-11-04T16:51:45.203Z
+0TrhD5P1UE11cuDDmbaLhp,Nézz a ég felé,Charlie,Charlie,293546,1994,1994,medium,claude,45000,heuristic,"Album track, likely original release year",2026-11-04T16:51:56.396Z
+5N5k9nd479b1xpDZ4usjrg,Promises (with Sam Smith),Calvin Harris; Sam Smith; Jessie Reyez,Promises (with Sam Smith),213309,2018-08-17,2018,high,claude,46000,claude,Single release,2026-11-04T16:51:56.396Z
+01iy1rlxkZyq1adDT4I8iv,You Bring Me Joy,Amelia Lily,You Bring Me Joy,231533,2012-09-09,2012,high,claude,45000,claude,X Factor winner's single,2026-11-04T16:51:56.396Z
+7sKDftgGirHWTVFMtJoDoh,Djadja,Aya Nakamura,NAKAMURA,171133,2018-11-02,2018,high,claude,40000,claude,Hit single from NAKAMURA album,2026-11-04T16:51:56.396Z
+5gFCFZnV0QTt1YfjY7dJBY,Superstar,David Puentez; Albert Neve,Superstar,165000,2020-03-05,2020,medium,claude,45000,heuristic,Dance single,2026-11-04T16:51:56.396Z
+6sWKUBAVzx07l8GU8L532P,Stereo Love - Twelve Remix,Edward Maya; Vika Jigulina; Twelve,Stereo Love (Remixes),209763,2020-09-06,2009,medium,claude,45000,heuristic,Remix of 2009 original Stereo Love,2026-11-04T16:51:56.396Z
+31a7zOMhffLZ0i2vbHSTeH,Something New,Girls Aloud,Ten,201041,2012-01-01,2012,medium,claude,45000,heuristic,From greatest hits album Ten,2026-11-04T16:51:56.396Z
+6DPh0sUSj2Ml4CL3iJJSn1,Pezsgő Kaviár Kurvák,Curtis,Pezsgő Kaviár Kurvák,163255,2022-07-07,2022,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+41pGeNH0iOnzwhjOUVA3uP,Tudja az ég,Curtis; Blr,Spíler,179361,2022-02-11,2022,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+1ALcKeanaLRqriV8qcQcjQ,A csúcson túl,Majka; Curtis; Nika,A csúcson túl,194764,2020-07-24,2020,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+0853L9QuAoYUkHIA4d8aDO,Faszagyerek,T. Danny; Curtis,Faszagyerek,186976,2021-03-23,2021,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+2ECeeSi1ImwowkGOdAVI6w,Úristen,VALMAR; Szikora Róbert,Úristen,194629,2022-04-02,2022,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+63p0noYOc50p5KRUfJyukt,Éget a nap,VALMAR; Manuel,Éget a nap,150277,2021-06-01,2021,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+3kzReJLhcuSHDB0TVwq1o9,apuveddmeg,Wellhello,Elnöki ügy,196500,2015-03-12,2015,high,claude,45000,heuristic,Album track from Elnöki ügy,2026-11-04T16:51:56.396Z
+2rBKf9gJ5V9uH4VbwX5830,Holiday,Wellhello; Lil Frakk,Holiday,197037,2022-07-14,2022,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+6emfGEBTPZEGmj4Qn3TwMN,"Csoda, Hogy Még Élünk",Wellhello; Lil Frakk,"Csoda, Hogy Még Élünk",189000,2021-06-29,2021,high,claude,45000,heuristic,Single release,2026-11-04T16:51:56.396Z
+3CbxlBbaufYrMeoYTpHtA6,Csoda,Deniz,A Nép Hangja,193624,2015-04-23,2015,medium,claude,45000,heuristic,Album track from A Nép Hangja,2026-11-04T16:51:56.396Z
+5Sw79X3JkQfk08nWHXi8kl,Jég - dupla whiskyvel,Charlie,Charlie,274426,1994,1994,medium,claude,45000,heuristic,"Album track, likely original release year",2026-11-04T16:51:56.396Z
+46LYgUKxxnEN0s3JeKWKUz,Skandináv éjszakák,Charlie,Charlie,308946,1994,1994,medium,claude,45000,heuristic,"Album track, likely original release year",2026-11-04T16:51:56.396Z
+76PowktLinjQP70nJzYeay,Mindenki valakié,Charlie,Mindenki valakié,257146,1995,1995,medium,claude,45000,heuristic,Album/title track release year,2026-11-04T16:51:56.396Z
+2YzmfPLqUx5CJOaw5ThsBV,Plain Jane REMIX (feat. Nicki Minaj),A$AP Ferg; Nicki Minaj,Plain Jane REMIX (feat. Nicki Minaj),202636,2017-12-15,2017,high,claude,45000,claude,Remix single release,2026-11-04T16:51:57.302Z
+59qrUpoplZxbIZxk6X0Bm3,Take You Dancing,Jason Derulo,Take You Dancing,190306,2020-07-22,2020,high,claude,30000,claude,Original single,2026-11-04T16:51:57.302Z
+62rchuhJrm5JSlIfHz7cH3,"My Family - from ""The Addams Family""",Migos; KAROL G; Snoop Dogg; Rock Mafia,"My Family (feat. Migos) [from ""The Addams Family""]",177352,2019-09-13,2019,high,claude,40000,claude,Movie soundtrack single,2026-11-04T16:51:57.302Z
+0fGh0trRN1xz3s41r7V5ce,Shake That,Eminem; Nate Dogg,Curtain Call: The Hits (Deluxe Edition),274440,2005-12-06,2005,high,claude,45000,claude,"From Encore album, compiled on Curtain Call",2026-11-04T16:51:57.302Z
+3XVozq1aeqsJwpXrEZrDJ9,Ice Ice Baby,Vanilla Ice,Vanilla Ice Is Back! - Hip Hop Classics,254466,2008-11-04,1990,high,claude,45000,claude,"Original 1990 single, this is reissue compilation",2026-11-04T16:51:57.302Z
+1B75hgRqe7A4fwee3g3Wmu,U Can't Touch This,MC Hammer,Please Hammer Don't Hurt 'Em,257359,1990-02-20,1990,high,claude,30000,claude,Original album release,2026-11-04T16:51:57.302Z
+5pmL3RzOy3IvGFaSDi4hZL,Hangover,Taio Cruz; Flo Rida,TY.O (International Version),244906,2011-01-01,2011,high,claude,40000,claude,Original single release,2026-11-04T16:51:57.302Z
+6OufwUcCqo81guU2jAlDVP,Love Tonight (Edit),Shouse,Love Tonight,241970,2017-12-14,2017,high,claude,55000,claude,"Original single, popularized 2019",2026-11-04T16:51:57.302Z
+6jEZLz3YpnEBRpVkv35AmP,Gasolina,Daddy Yankee,Barrio Fino (Bonus Track Version),192600,2004-07-13,2004,high,claude,20000,claude,Original Barrio Fino track,2026-11-04T16:51:57.302Z
+0LvwrCJtecLr9mnS0h0k7U,Where The Hood At,DMX,The Best Of DMX,287426,2010-01-01,2003,medium,claude,45000,heuristic,"From Grand Champ, compiled later",2026-11-04T16:51:57.302Z
+0x7U32vZzq7e1qVpA0MBwK,Just A Lil Bit,50 Cent,The Massacre,237706,2005-03-03,2005,high,claude,40000,claude,Original album track,2026-11-04T16:51:57.302Z
+0A5GNwuTqeA6t6an64DFeB,I'm in Love With the Coco,Djniqo,I'm in Love With the Coco,199510,2014-12-08,2014,medium,claude,45000,heuristic,Cover/edit of O.T. Genasis song,2026-11-04T16:51:57.303Z
+49sMsFUxaaGDlaKZNBfVSd,The Ketchup Song (Asereje) - Spanish Version,Las Ketchup,Hijas Del Tomate,211893,2002-07-30,2002,high,claude,30000,claude,Original Spanish version,2026-11-04T16:51:57.303Z
+5YUyW9opqNsMSEzzecZih1,X,Nicky Jam; J Balvin,Intimo,172854,2019-11-01,2018,medium,claude,40000,claude,"Originally released 2018 as single, later on Intimo",2026-11-04T16:51:57.303Z
+75JtuuAnLKjLu8FyEMIzRe,Mindenki táncol /90'/,Majka,Mindenki táncol /90'/,323000,2017-10-30,2017,medium,claude,45000,heuristic,Single release,2026-11-04T16:51:57.303Z
+24Yi9hE78yPEbZ4kxyoXAI,Roses - Imanbek Remix,SAINt JHN; Imanbek,Roses (Imanbek Remix),176840,2019-10-09,2019,high,claude,35000,claude,Remix released 2019,2026-11-04T16:51:57.303Z
+5qTvkDrSfvwDv6RBjjcfQr,Get Busy,Sean Paul,Dutty Rock,211666,2002-11-12,2002,high,claude,30000,claude,Original Dutty Rock track,2026-11-04T16:51:57.303Z
+5CQUyvoYMG7NTSLBESCq6K,Bombázó,R Go,The Best of R-Go,284000,1991-08-01,1991,medium,claude,45000,heuristic,"Hungarian hit, compiled later",2026-11-04T16:51:57.303Z
+5SlHTXLWa0nvh8VtGgKlJB,Beggin',Madcon,Conquest,216520,2009-01-01,2007,medium,claude,35000,claude,"Originally on Conquest 2007, big hit 2009",2026-11-04T16:51:57.303Z
+1pjvlYOMIg1NhGQbM6iwrY,Light It Up,Major Lazer; Nyla; Fuse ODG,Peace Is The Mission : Extended,166138,2015-11-27,2015,high,claude,25000,claude,Original Peace Is The Mission track,2026-11-04T16:51:57.303Z
+6bsERSsjVL4Cpt0e2t77Vx,Füttyös,Majka; Curtis; Király Viktor,Füttyös,212000,2018-07-30,2018,medium,claude,45000,heuristic,Original single release.,2026-11-04T16:51:57.696Z
+2YpeDb67231RjR0MgVLzsG,Old Town Road (feat. Billy Ray Cyrus) - Remix,Lil Nas X; Billy Ray Cyrus,7,157066,2019-06-21,2019,high,claude,40000,claude,Remix single from 2019.,2026-11-04T16:51:57.696Z
+7hxHWCCAIIxFLCzvDgnQHX,"Lemonade (feat. Gunna, Don Toliver & NAV)",Internet Money; Gunna; Don Toliver; NAV,B4 The Storm,195428,2020-08-28,2020,medium,claude,45000,heuristic,From B4 The Storm album.,2026-11-04T16:51:57.696Z
+5l3CML2OnzfNs5RfVgbcLt,Talk Dirty (feat. 2 Chainz),Jason Derulo; 2 Chainz,Tattoos,177685,2013-09-16,2013,high,claude,45000,claude,Original single/album release.,2026-11-04T16:51:57.696Z
+2yAVzRiEQooPEJ9SYx11L3,Blue (Da Ba Dee) - Gabry Ponte Ice Pop Radio,Eiffel 65; Gabry Ponte,Europop,283747,1999,1999,medium,claude,45000,heuristic,Remix of 1999 original Blue (Da Ba Dee).,2026-11-04T16:51:57.696Z
+25LNXas6xYlijd3qTWCNJn,Belehalok,Majka; Curtis; Blr,Belehalok,270000,2012-04-03,2012,high,claude,45000,heuristic,Original single release.,2026-11-04T16:51:57.696Z
+0Hf4aIJpsN4Os2f0y0VqWl,Feel This Moment (feat. Christina Aguilera),Pitbull; Christina Aguilera,Global Warming: Meltdown (Deluxe Version),229500,2012,2012,high,claude,45000,claude,Original album track.,2026-11-04T16:51:57.696Z
+2ONRkpOJ6X91GMXMthtT0M,Ride It - Jonas Blue Remix,Regard; Jonas Blue,Ride It (Jonas Blue Remix),182400,2019-11-01,2019,high,claude,40000,claude,Jonas Blue remix of 2019 original.,2026-11-04T16:51:57.696Z
+6sT9MWlJManry3EQwf4V80,Push It,Salt-N-Pepa,"Hot, Cool & Vicious",272133,1986-12-08,1986,high,claude,30000,claude,Classic original release.,2026-11-04T16:51:57.696Z
+6ho0GyrWZN3mhi9zVRW7xi,Losing It,FISHER,Losing It,248035,2018-07-13,2018,high,claude,50000,claude,Original single release.,2026-11-04T16:51:57.696Z
+4B4zDmbHdkXZ1wUJv1yKFy,Wiggle (feat. Snoop Dogg),Jason Derulo; Snoop Dogg,Tattoos (Deluxe Edition),193295,2013-09-16,2013,high,claude,40000,claude,"From Tattoos deluxe, same year as original.",2026-11-04T16:51:57.696Z
+1bssfJjitRbGx4qVmWE7tN,Freaks - Radio Edit,Timmy Trumpet; Savage,Collide (Original Motion Picture Soundtrack),169373,2017-02-24,2016,medium,claude,45000,heuristic,Original single predates soundtrack compilation.,2026-11-04T16:51:57.696Z
+5g6nzsOxwxdoj6sqAl0NXB,It's Raining Men,The Weather Girls,The Best of Disco,211013,1996-11-25,1982,high,claude,40000,claude,"Original 1982 disco hit, compilation reissue.",2026-11-04T16:51:57.696Z
+5EuVplVa6I5vbAUBuCRnvS,Loco Papi,Sevenn,Loco Papi,178560,2019-06-14,2019,high,claude,40000,claude,Original single release.,2026-11-04T16:51:57.696Z
+7kpbpRnTHMwuSORe4iyG07,Reptér,Korda György,Napfény kell a világnak - Tegnap és ma,249866,2005-10-01,1981,high,claude_web,45000,heuristic,Original released 1981 on album 'Szeptember volt'; this is a later compilation reissue.,2026-11-04T16:53:53.822Z
+6Vw61rGpC1JQpBhlxaFbYC,THE JUNGLE VIP,TREASURE SERIES,THE JUNGLE VIP,283981,2020-05-22,2020,medium,claude,45000,heuristic,Original single release.,2026-11-04T16:51:57.696Z
+0eIbbgMc7V8hf4nugTcdK0,Tűzvarázsló,DR BRS; Király Viktor,Tűzvarázsló,200727,2019-03-27,2019,medium,claude,45000,heuristic,Original single release.,2026-11-04T16:51:57.696Z
+4EWCNWgDS8707fNSZ1oaA5,Heartless,Kanye West,808s & Heartbreak,211000,2008-11-24,2008,high,claude,35000,claude,Original album release.,2026-11-04T16:51:57.696Z
+4gY9fdFTRmdyXKTmxRa4oI,Yaay,BSW,Yaay,199384,2019-04-23,2019,medium,claude,45000,heuristic,Original single release.,2026-11-04T16:51:57.696Z
+1PCvKFPWnTXAe2oaReVUcr,We Are One (Ole Ola) [The Official 2014 FIFA World Cup Song] (feat. Jennifer Lopez & Claudia Leitte),Pitbull; Jennifer Lopez; Claudia Leitte,Globalization,222559,2014-11-24,2014,high,claude,45000,claude,2014 World Cup single release.,2026-11-04T16:51:57.696Z
+5jcwno0cS1H268LWyYpof1,7 Seconds,Joezi; Coco; Pape Diouf,7 Seconds,315380,2024-01-19,2024,medium,claude,45000,heuristic,Likely cover/remix of Youssou N'Dour's '7 Seconds'.,2026-11-04T16:52:00.178Z
+5A3IdgGphzKS2etiGFB73S,Das Boot,U96,Das Boot,314000,1992,1991,medium,claude,60000,claude,Originally released as a single in 1991 before the 1992 album.,2026-11-04T16:52:00.178Z
+6m58vxwfWaXtQdoqlRX7bi,Nemszámítapénz,Wellhello,Nemszámítapénz,181714,2021-07-29,2021,high,claude,40000,claude,Single release,2026-11-04T16:52:07.835Z
+6L54wM12STr1kS8nPjPIaS,Summer Jam - Radio Edit,The Underdog Project,Summer Jam,213933,2000-03-20,2000,high,claude,45000,claude,Original single,2026-11-04T16:52:07.835Z
+5RzFJd6W40SDTyZkX6xx45,I Know You Want Me (Calle Ocho),Pitbull,Pitbull Starring In Rebelution,237120,2009-08-31,2009,high,claude,45000,claude,Album single,2026-11-04T16:52:07.835Z
+2I7SGWX5llEkZ5AI2XWN1o,Kivetett,Follow The Flow,Kivetett,214017,2020-06-28,2020,high,claude,40000,claude,Single release,2026-11-04T16:52:07.835Z
+14b5S9m1tvXKEiSWAdw62r,Maradok távol,Follow The Flow,Nem tudja senki,180048,2019-05-27,2019,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+1YO5hgAhxTRErZKKWyrMnu,Nem tudja senki,Follow The Flow,Nem tudja senki,217803,2019-05-27,2019,high,claude,45000,claude,Album track,2026-11-04T16:52:07.835Z
+39owtzAquOeE2FPKi0YvDL,Fedezékbe,Follow The Flow,Nem tudja senki,200829,2019-05-27,2019,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+6dEZE7jPjL8SnOAGI8G7by,Plátói,Follow The Flow,Nem tudja senki,224840,2019-05-27,2019,high,claude,45000,claude,Album track,2026-11-04T16:52:07.835Z
+4LLprcvLek7hIyJehQh38F,Érdekemberek,Follow The Flow,Nem tudja senki,188179,2019-05-27,2019,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+18kGgBe6Huodd1J2SxYkAh,Porszem,Follow The Flow,Nem tudja senki,211626,2019-05-27,2019,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+5kIT2DgxvQy8N0vbyws0Cm,Anyám mondta,Follow The Flow,Nem tudja senki,236812,2019-05-27,2019,high,claude,45000,claude,Album track,2026-11-04T16:52:07.835Z
+50WIRUu1E2REsgDSvGNqdF,Gavallér,Follow The Flow,Nem tudja senki,193050,2019-05-27,2019,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+3glxqFneqN7J6CqJEZZlVL,Csak nélküled élem túl,Follow The Flow,Nem tudja senki,239304,2019-05-27,2019,high,claude,45000,claude,Album track,2026-11-04T16:52:07.835Z
+7lltBIlRGvs56wxrQgxakT,Nem Fogadok Szót,Follow The Flow,Nem Fogadok Szót,180860,2016,2016,high,claude,35000,claude,Single release,2026-11-04T16:52:07.835Z
+3oCLp8UO1RdZC4EYxgVu3v,A holnap küszöbén,Follow The Flow,A holnap küszöbén,197632,2020-01-24,2020,high,claude,40000,claude,Single release,2026-11-04T16:52:07.835Z
+1slYWKWhkrer8PtsICL37K,A Feneked A Gyengém,Halott Pénz,Szólj Anyunak Hogy A Városban Vagyok,188307,2013,2013,high,claude,40000,claude,Album track,2026-11-04T16:52:07.835Z
+1q1M5sMsHEKIslJepUPC4S,Yaay,BSW,Yaay,199384,2019-04-23,2019,high,claude,40000,claude,Single release,2026-11-04T16:52:07.835Z
+7fTFiQ79Vr8f0cDM1k074W,Paradicsom (Lotfi Begi Remix),Hooligans,Társasjáték,196800,2014-11-06,2014,medium,claude,45000,heuristic,Remix from 2014 album,2026-11-04T16:52:07.835Z
+2YmkWevzHTiEyvgjdTKB3r,Aha-Aha,Bruno X Spacc,Aha-Aha,132506,2022-05-16,2022,high,claude,30000,claude,Single release,2026-11-04T16:52:07.835Z
+4kwbbhuemSkRWvtN5dkWmb,Friends,MEDUZA,Friends,157674,2023-05-12,2023,high,claude,35000,claude,Single release,2026-11-04T16:52:07.836Z
+29cK83OF68qYnFlr3kZ8Pn,Kávéház,Charlie,Fűszer cseppenként,256399,1998,1998,medium,claude,45000,heuristic,Hungarian album track.,2026-11-04T16:52:08.860Z
+7GzzpULPsVqqj6ItEWbDvT,Nem Érdekel,Deniz; Orsovai Reni,Nem Érdekel,200000,2020-07-01,2020,medium,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+5ifKIyWKZc8XaokWDC6auf,Ide Várnak Vissza,Deniz,Ide Várnak Vissza,197000,2018-10-08,2018,medium,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+0DflGtgoi2N431x231nfOU,Pezsgőeső,Wellhello; VALMAR,Pezsgőeső,167375,2022-04-28,2022,high,claude,35000,claude,Single release.,2026-11-04T16:52:08.860Z
+45BaeUN3jc4HshqtIr2448,Veled,Deniz,Veled,195157,2017-01-11,2017,high,claude,35000,claude,Single release.,2026-11-04T16:52:08.860Z
+4yoAZVXo6wXDXUxq7Qv5Lo,Neked írom,Essemm,Singles (2012-2015),220170,2019-02-20,2015,medium,claude,45000,heuristic,"From Singles (2012-2015) compilation, likely originally released around 2015.",2026-11-04T16:52:08.860Z
+3elxFhicPpzr63g630mTiY,A világ elől,Essemm; Karola,Singles (2018-2019),202651,2019-02-20,2018,medium,claude,45000,heuristic,From Singles (2018-2019) compilation.,2026-11-04T16:52:08.860Z
+74qsGBsg7wNVSHcGeOFdbx,Rólunk szól,Essemm; Palej Niki,112,190252,2012-08-17,2012,medium,claude,45000,heuristic,"From album 112, original release.",2026-11-04T16:52:08.860Z
+4XBDD1mPubEeOstpozFLD6,Magam Miatt,Essemm; Giajjenno,Singles (2018-2019),212450,2019-02-20,2018,medium,claude,45000,heuristic,From Singles (2018-2019) compilation.,2026-11-04T16:52:08.860Z
+6YqZFRweZGNjYmHCWpMoxH,Játékos,Essemm,Singles (2018-2019),199398,2019-02-20,2018,medium,claude,45000,heuristic,From Singles (2018-2019) compilation.,2026-11-04T16:52:08.860Z
+6e6v1wSPdFg5gj2spgQNVj,Az Élet Megy Tovább,Bruno X Spacc,Az Élet Megy Tovább,171437,2021-07-13,2021,high,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+2WDRZdUzRYiv3JkdaMXU9p,Polizei,LMEN PRALA,Polizei,154285,2021-04-15,2021,high,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+1dgiE7iJxB1KibWdlURUfz,WOAH,T. Danny,WOAH,184941,2022-04-24,2022,high,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+6ofxXXTKk1UyRj9YkkWh3u,BAZ+ - Túl vagyok rajtad,BSW; Tankcsapda,BAZ+ (Túl vagyok rajtad),168848,2022-06-01,2022,high,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+0VcZUeaVzBil5tN3LCzkFm,Mokambo Gang,BSW; LMEN PRALA; T. Danny,Mokambo Gang,230769,2021-04-23,2021,high,claude,45000,heuristic,Single release.,2026-11-04T16:52:08.860Z
+0xfMlIW8lS40qvpsUw1l0X,Never Going Home,Kungs,Never Going Home,169944,2021-05-21,2021,high,claude,30000,claude,Single release.,2026-11-04T16:52:08.860Z
+3I10tZ5MgEMo4WryCNJkZQ,Won't Forget You (Edit),Shouse,Won't Forget You,230945,2022-02-04,2019,medium,claude,45000,heuristic,"Original release was 2019, this is an edit re-released 2022.",2026-11-04T16:52:08.860Z
+3uVE5vLKkigiWBOQEgmdDk,Who's That Girl?,Eve,Scorpion,281906,2001-03-06,2001,high,claude,45000,claude,"From Scorpion album, 2001 single/album track.",2026-11-04T16:52:08.860Z
+2q95XoeFGixx8b5LNF6Ey1,Greenlight (feat. Flo Rida & LunchMoney Lewis),Pitbull; Flo Rida; LunchMoney Lewis,Greenlight (feat. Flo Rida & LunchMoney Lewis),244173,2016-07-22,2016,high,claude,45000,claude,Single release.,2026-11-04T16:52:08.860Z
+6mcu7D7QuABVwUGDwovOEh,If I Can't,50 Cent,Get Rich Or Die Tryin',196626,2003-02-06,2003,high,claude,40000,claude,From Get Rich or Die Tryin' album.,2026-11-04T16:52:08.860Z
+7fp41IDi1dqARoX0Nuvz5O,The Oogum Boogum Song,Brenton Wood,The Very Best Of,153413,2017-02-24,1967,high,claude,30000,claude,Original 1967 single.,2026-11-04T17:37:04.545Z
+6OddKiFLnI5coE7oTlA2nP,Gasolina,Daddy Yankee,Barrio Fino (International Version),192573,2004-07-13,2004,high,claude,30000,claude,Original single/album release.,2026-11-04T17:37:04.545Z
+7GZlc174se5ru4Otb6GtfP,Áll A Faszom,Bloose Broavaz; Siska Finuccsi,"Classics, Vol. 5 (Urban Rap)",143882,2015-01-28,2004,medium,claude_web,45000,heuristic,Originally released 2004 on Temetetlen múlt (Siskamania); 2015 compilation re-release.,2026-11-04T17:37:22.386Z
+2ticNHbnjWUQjJDBf78uBy,Vándor,Groovehouse,Hajnal,237933,2001-11-01,2001,medium,claude,45000,heuristic,Album release year.,2026-11-04T17:37:04.545Z
+7dRfobhDNnsEgB2ZArxA1f,El Cuarto de Tula,Buena Vista Social Club,Buena Vista Social Club,444533,1997-06-23,1997,high,claude,20000,claude,Original album release.,2026-11-04T17:37:04.545Z
+4OxjfU8m2IMR5ECqV5y1DH,A Város Egy Dallam,Duckshell,Szólok Anyunak,208333,2019-09-15,2019,medium,claude,45000,heuristic,Single release.,2026-11-04T17:37:04.545Z
+6sfYW3pnrDdIzExLGuyMMs,Teszkó,Kaukázus,Amerika nem hazudik,193240,2006-05-15,2006,medium,claude,45000,heuristic,Album release year.,2026-11-04T17:37:04.545Z
+7Ms6GPeXkFA5FEkXQzEImM,Hunting for Witches,Bloc Party,A Weekend In the City,211493,2007-01-01,2007,high,claude,50000,claude,Original album track.,2026-11-04T17:37:04.545Z
+4DZzuXgMWeSh9JrrzNBfh8,Vattafák,trAnzKaPHka,Kastély,168068,2016-07-04,2016,medium,claude,45000,heuristic,Single release.,2026-11-04T17:37:04.545Z
+6kcRiD6u5wzUzgABQsLjjW,Mojave,Óperentzia,Tuatara Psylosophy,365000,2020-05-03,2020,medium,claude,45000,heuristic,Album release year.,2026-11-04T17:37:04.545Z
+2c3sKqWYVJ0NsE3elgRhKH,Dragostea Din Tei,O-Zone,DiscO-Zone,215431,2004-06-06,2003,high,claude,45000,claude,Originally released 2003 before album reissue in 2004.,2026-11-04T17:37:04.545Z
+2TfqvK4VBRmcxb59pxE8AK,Diszkó Diktátor,Bëlga,Csumpa,210414,2017-12-06,2017,medium,claude,45000,heuristic,Album release year.,2026-11-04T17:37:04.545Z
+3XV2fbbs1I5Qy1qniUjbQM,Oh Mama,Milky Chance,Mind The Moon,213280,2019-11-15,2019,high,claude,30000,claude,Original album track.,2026-11-04T17:37:04.545Z
+3iHJm7dUroZYvbqrhobLZs,Siempre me quedará,Bebe,Pafuera Telarañas,229373,2004,2004,high,claude,45000,heuristic,Original album release.,2026-11-04T17:37:04.545Z
+6IbnUaczZBT34DhaD6S18F,Bubblegum Bitch,MARINA,Electra Heart (Deluxe),154666,2012-04-27,2012,high,claude,30000,claude,Original Electra Heart release.,2026-11-04T17:37:04.545Z
+7jQOTlUCYvA9SWbia9f1NS,Kellemetlenkedő Pasasok,Aza; Mikee Mykanic; Ketioz,#SzuperCsillagParaszt,109386,2015-10-16,2015,medium,claude,38285,heuristic,"Album track, assumed original release.",2026-11-04T17:37:08.039Z
+41gVtQFVEpCNB4Z912y9ei,Véletlenül leszoptam magam (megint),A Maci,Vagina Matilda,189359,2025-02-19,2025,medium,claude,45000,heuristic,Recent release.,2026-11-04T17:37:08.039Z
+34dx8DACTJsc3rsJdaEIQw,Papaoutai,Stromae,racine carrée,232146,2013-01-01,2013,high,claude,44000,claude,Single and album same year.,2026-11-04T17:37:08.039Z
+79caSR453puibnKeXGQZev,20:07,L.A. Suzi,Senki nem beszél,200689,2021-05-31,2021,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+4xbNcJIvc7YeF5jN5d1MrA,CSÖCSFASZ,MEGUSUNK GANG; Csalamádé,CSÖCSFASZ,116343,2022-03-04,2022,medium,claude,40720,heuristic,Single release.,2026-11-04T17:37:08.039Z
+5PvsW9TvB7nKQzzLj3JnVg,Hoki Gyuri,Aljas Kúszóbab,Térdelj Le és Szeress,138801,2003-09-01,2003,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+3E7ZwUMJFqpsDOJzEkBrQ7,Can't Get You out of My Head,Kylie Minogue,Fever,230640,2002-11-19,2001,high,claude,47000,claude,Original Fever release was 2001; Spotify date is reissue.,2026-11-04T17:37:08.039Z
+0oks4FnzhNp5QPTZtoet7c,Giorgio by Moroder,Daft Punk,Random Access Memories,544626,2013-05-20,2013,high,claude,300000,claude,Famous spoken word section mid-song.,2026-11-04T17:37:08.039Z
+6QY8kVqmxJq9mFHka5eepE,Egy-Két-Há,Bëlga,Bëlga 3,333240,2005-07-01,2005,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+2oxjiHtktl9rmD3xzRiAKr,Képzelt riport: Valaki mondja meg,"Béla Ernyey; Éva Almási; Peter Balazs; Ilona Beres; László Tóth; Erika Szegedi; Erzsébet Kútvölgyi; Eva Szerencsi; Marta Egri; András Kern; Gyula Szombathy; Geza D. Hegedus; Locomotiv GT; Vígszínház, A; Apostol",Képzelt riport egy amerikai pop fesztiválról összes dalai,181133,1973-02-01,1973,medium,claude,45000,heuristic,Classic Hungarian rock opera track.,2026-11-04T17:37:08.039Z
+2tQG2nFEHhWsH05kFKlC4A,Barbie World (with Aqua),Nicki Minaj; Ice Spice; Aqua,Barbie The Album,109750,2023-07-21,2023,high,claude,30000,claude,Barbie movie soundtrack single.,2026-11-04T17:37:08.039Z
+3fAjny3EDXSsDcbdd340II,Napolaj,Aljas Kúszóbab,Széllel szembe...,208596,2004-09-01,2004,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+2VCFZZn4H1ljohlxVoBYRt,"Óh Szív, Nyugodj!",Agnes Vanilla,"Tiszta Hangok, Vol. 1",139453,2010-01-08,2005,medium,claude_web,45000,heuristic,Originally from the 'József Attila 2005' album; this is a later compilation reissue.,2026-11-04T17:37:24.535Z
+5C5s9x0C9OUsoLnjlHpcJn,mennyországtourist,ajsa luna; Hundred Sins,Világvége,204000,2023-03-03,2023,medium,claude,45000,heuristic,Recent indie/alt release.,2026-11-04T17:37:08.039Z
+5R1sQLPifZiBAOPyvO1tJv,Piros lett a Kati csunyája,Furkó Ferkó,Pikáns mulatós,224413,2021-06-01,2005,medium,claude_web,45000,heuristic,Same track appears on 2005 Discogs-listed album; 2021 Spotify date is a re-release.,2026-11-04T17:37:35.121Z
+4tuFShApHZYO3MPPaqG88i,Országút,100 Folk Celsius,Országút,191093,1997,1997,high,claude,40000,claude,Title track of 1997 album.,2026-11-04T17:37:08.039Z
+2tN3Phy0jHquaJiVBfgvsk,Jali dali,Nótár Mary,Jó a stílusom,214929,2013-10-25,2013,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+1d9SkQets8ATY7jJtYyLEI,"Zsolti A Béka, Pt. 2",Bëlga,Bëlga 3,207026,2005-07-01,2005,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.039Z
+6tMfWlcbVUQTzKqHc1YQ74,Fishing On Orfű,Kiscsillag,Örökre Szívembe Zártalak,227506,2009-07-01,2009,high,claude,50000,claude,Popular Hungarian indie single.,2026-11-04T17:37:08.039Z
+39nZfGWkN1QyRESSxBsxXC,Cool Down The Pace,Mattafix,Signs Of A Struggle,422240,2005,2005,high,claude,30000,claude,Original album release.,2026-11-04T17:37:08.039Z
+6i40XRqEwHAnSxwZWasMRp,For Elise,Saint Motel,saintmotelevision,203333,2016-10-21,2016,high,claude,45000,claude,Lead single/album track.,2026-11-04T17:37:08.130Z
+6MDijuuArPJv1vbp7K1x3f,Genghis Khan,Miike Snow,iii,212146,2016-03-04,2015,medium,claude,50000,claude,Single preceded album by months.,2026-11-04T17:37:08.130Z
+1LnATvtXXioQNPeKTT4x9T,Sexy Can I,Ray J; Yung Berg,All I Feel,204040,2008-04-08,2007,medium,claude,45000,claude,Single released before album.,2026-11-04T17:37:08.130Z
+6QywGr8SrmnRIm7iAHp9SQ,Pinky and The Brain Theme,Postmodern Jukebox; Emily Goglia; Rob Paulsen; Maurice LaMarche,Sepia Is The New Orange,172803,2019-02-15,2019,medium,claude,45000,heuristic,PMJ cover arrangement.,2026-11-04T17:37:08.130Z
+1q91hvRJLaD3pF9hgZ5Bhg,Kopott cipő,Novara Offical,Novara Offical (Magyarnak Maradni),146399,2026-08-08,2026,high,claude_web,45000,heuristic,"New 2026 single, confirmed by multiple sources.",2026-11-04T17:37:35.803Z
+6YkR2M4QkHNDQn1zb5TMNF,Jó Nekem,Ocho Macho,El Mundo Fantastico,294173,2009-07-08,2009,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.130Z
+1K6bytnlAKfeW81IkLh9DC,Synapsnschnaxla,Gehlektek,GehLekComp pt.1,499776,2022-10-21,2022,medium,claude,45000,heuristic,"Long track, estimated hook position.",2026-11-04T17:37:08.130Z
+7J1uxwnxfQLu4APicE5Rnj,Billie Jean,Michael Jackson,Thriller,293802,1982-11-30,1982,high,claude,50000,claude,Original Thriller single.,2026-11-04T17:37:08.130Z
+45D2eYiMaCKXGBIaDdepqV,Illeg*lis party,ajsa luna; ANUBII$; Beton.Hofi,ILLEG*LIS PARTYK,158095,2024-04-19,2024,medium,claude,45000,heuristic,Recent Hungarian release.,2026-11-04T17:37:08.130Z
+0Yh8IsAQqaleHcdiMCmu5y,SZABADABB,BALKAN VIP,SZABADABB,212459,2026-06-10,2026,high,claude_web,45000,claude,"Debut single released in 2026, matches Spotify date per multiple sources.",2026-11-04T17:37:51.686Z
+6LJkOnLslqSGVtH9T8AACJ,A szex vajon mi?,Pain,Menny és pokol,225160,1994-08-01,1994,high,claude,40000,claude,Original album track.,2026-11-04T17:37:08.130Z
+7cU3vDXfkH4bAemYBxuoJT,Miafasz,Azahriah; DESH,A ló túloldalán,193542,2022-05-20,2022,high,claude,40000,claude,Original album release.,2026-11-04T17:37:08.130Z
+2noEhL8fWsMrQqjyu4oej5,Ethno Funk,Kerekes Band,Fel A Kalappal!,313160,2008-01-01,2008,medium,claude,45000,heuristic,Album track.,2026-11-04T17:37:08.130Z
+3sx95PwTODAAG0L9QD4cuQ,Csángó,Anima Sound System,Hungarian astronaut,412226,1996-10-07,1996,high,claude,45000,heuristic,Original album track.,2026-11-04T17:37:08.130Z
+60e5PcqGmlVFQ0HHgUagCJ,I Shot The Sheriff,Bob Marley & The Wailers,Legend - The Best Of Bob Marley And The Wailers,280466,2002-01-01,1973,high,claude,30000,claude,Compilation date maps to original Burnin' release.,2026-11-04T17:37:08.130Z
+4gcTzU6zl8xm1DZGelKZIr,Manhattan's Perfect,Tripshiers; The Urban Roots,Purobeach Volumen Cuatro,328051,2009-01-24,2008,low,claude_web,45000,heuristic,Obscure downtempo track by Tripshifters meets The Urban Roots; likely predates 2009 Purobeach compilation release.,2026-11-04T17:37:56.161Z
+0LuShx5q0CPiZZjSWHK7tN,"Despair, Hangover & Ecstasy",The Dø,Shake Shook Shaken,173814,2014-09-29,2014,high,claude,40000,claude,Original album track.,2026-11-04T17:37:08.130Z
+6rnPYe750GNdwDB6UESmKW,Alice Practice,Crystal Castles,Crystal Castles,161373,2008-03-18,2008,high,claude,20000,claude,"Debut album track, earlier demo circulated but this is official release.",2026-11-04T17:37:08.130Z
+5ByRqQurl4wA0v3i7YLVSE,Jamaican,Essential Bounce,Jamaican,223600,2024-02-01,2024,medium,claude,45000,heuristic,Recent single.,2026-11-04T17:37:08.130Z
+2EM9zpAc7PVeoAydmbfVIL,La Camisa Negra,Juanes,Mi Sangre,216706,2004-01-01,2004,high,claude,35000,claude,Original single/album release.,2026-11-04T17:37:08.130Z
+0knbMPVHpFbsx38pLoYSRs,Hysteria,Muse,Absolution,227023,2003-09-15,2003,high,claude,45000,claude,Original single/album release.,2026-11-10T13:25:58.815Z
+68OVKwrzkwGqQZIm9MVwUK,From The Pinnacle To The Pit,Ghost,Meliora,242640,2015-01-01,2015,high,claude,60000,claude,From Meliora album.,2026-11-10T13:25:58.815Z
+5iaay02hwJLw9D6QksFt3S,Queen of the Masquerade,Crimson Glory,Crimson Glory,332053,1986-09-01,1986,high,claude,45000,heuristic,Debut album track.,2026-11-10T13:25:58.815Z
+1yr9HpAu3prvxmq783ZELn,Lemon Tree,Fools Garden,Dish of the Day,191026,1995-01-01,1995,high,claude,35000,claude,Original single/album release.,2026-11-10T13:25:58.815Z
+2Y0iGXY6m6immVb2ktbseM,Little Dark Age,MGMT,Little Dark Age,299933,2018-02-09,2018,high,claude,45000,claude,Lead single/title track.,2026-11-10T13:25:58.815Z
+0mtUvL8w3vQiMm93AfnRpO,Welcome to My Nightmare,Alice Cooper,Welcome to My Nightmare,320640,1975-03-11,1975,high,claude,45000,heuristic,Title track of 1975 album.,2026-11-10T13:25:58.815Z
+6mVD1SfTvlFAPVi7txFL5H,Machu Picchu,The Strokes,Angles,209626,2011-03-21,2011,high,claude,30000,claude,From Angles album.,2026-11-10T13:25:58.815Z
+1CGk5OqBTSfNz57nJUKfKG,Blacklisted,Priest,Body Machine,197480,2022-07-15,2022,medium,claude,45000,heuristic,"Recent release, limited info.",2026-11-10T13:25:58.815Z
+2TlXPShOrPn4K51fP0Fykd,Where The Streets Have No Name,U2,The Best Of 1980 - 1990,275040,1998-11-02,1987,high,claude,35000,claude,"Original Joshua Tree release, compilation here.",2026-11-10T13:25:58.815Z
+0PNt5WTw092eED0ru9SuIp,Romeo And Juliet,Dire Straits,Making Movies,360666,1980-10-17,1980,high,claude,90000,claude,"Original album track, long intro.",2026-11-10T13:25:58.815Z
+4zCrOO8OAjpnmekfIxzTsl,Marinade,DOPE LEMON,Honey Bones,237961,2016-07-16,2016,high,claude,45000,heuristic,From Honey Bones album.,2026-11-10T13:25:58.815Z
+0LN5gIsS5tQSmRzQrHSaTR,Eminence Front,The Who,It's Hard,339106,1982-09-04,1982,high,claude,50000,claude,Original album track.,2026-11-10T13:25:58.815Z
+5a4MgIUSf9K8wXLSm6xPEx,High Hopes,Pink Floyd,The Division Bell,511013,1994,1994,high,claude,240000,claude,Original album track.,2026-11-10T13:26:04.096Z
+02ppMPbg1OtEdHgoPqoqju,Reckoner,Radiohead,In Rainbows,290213,2007-12-28,2007,high,claude,60000,claude,In Rainbows release.,2026-11-10T13:26:04.097Z
+0GRvnYqlnh7ttq9NS6s3Ta,Desecration Smile,Red Hot Chili Peppers,Stadium Arcadium,301626,2006-05-09,2006,high,claude,60000,claude,Original album track.,2026-11-10T13:26:04.097Z
+1ZEOIhSn6BKErV59bIgn76,California Dreamin',The Mamas & The Papas,All The Leaves Are Brown The Golden Era Collection,160373,2001-08-28,1965,high,claude,15000,claude,"Original 1965 single, compilation date not original.",2026-11-10T13:26:04.097Z
+4BP3uh0hFLFRb5cjsgLqDh,Fortunate Son,Creedence Clearwater Revival,Willy And The Poor Boys (Expanded Edition),140773,1969-11-02,1969,high,claude,10000,claude,Original 1969 single/album.,2026-11-10T13:26:04.097Z
+4szAUXRzHMB0rlNeHGBMiu,Duel of the Fates,John Williams; London Symphony Orchestra,Star Wars: Baljós Árnyak (Eredeti Filmzene),254346,1999-05-04,1999,high,claude,90000,claude,"Phantom Menace score, 1999 release.",2026-11-10T13:26:04.097Z
+644es5aYPJghtZLjM1rmSP,Concerning Hobbits,Howard Shore,The Lord of the Rings: The Fellowship of the Ring (Original Motion Picture Soundtrack),175040,2001-11-19,2001,high,claude,45000,heuristic,Fellowship of the Ring soundtrack.,2026-11-10T13:26:04.097Z
+5q5VSmWdWwUcDxHOQROs5O,The Imperial March (Darth Vader's Theme),John Williams; London Symphony Orchestra,Star Wars: A Birodalom Visszavág (Eredeti Filmzene),179573,1980-01-01,1980,high,claude,30000,claude,Empire Strikes Back score.,2026-11-10T13:26:04.097Z
+2igwFfvr1OAGX9SKDCPBwO,Empire State Of Mind,JAŸ-Z; Alicia Keys,The Blueprint 3,276920,2009-09-08,2009,high,claude,45000,claude,Original single/album.,2026-11-10T13:26:04.097Z
+5t5LFepMdws4nudg1EiWdd,We're All In This Together,High School Musical Cast; Disney,High School Musical Original Soundtrack,231426,2006-01-01,2006,high,claude,30000,claude,HSM soundtrack release.,2026-11-10T13:26:04.097Z
+34xGLuxM0rkxhCVyMSqwJO,Stolen Dance,Milky Chance,Sadnecessary,313684,2013-05-31,2013,high,claude,45000,claude,Original album/single.,2026-11-10T13:26:04.097Z
+2qYpqp0S4WHHl8nz7NNgN4,Ha az életben,Kispál és a Borz,20 Év,176013,2007,1998,high,claude_web,45000,heuristic,Originally released on the 1998 album Holdfényexpressz; this is a later compilation edit.,2026-11-10T13:26:18.930Z
+2VEKREjJxOqj8ZTsbAlURJ,Cicaparty (MC Macsek),cicciolina.jpeg,Dolce Vita...,210731,2025-11-07,2025,high,claude_web,45000,heuristic,"Original release on 2025 album Dolce Vita..., confirmed across multiple sources.",2026-11-10T13:26:15.446Z
+5eB1QgacA0dMjirYsRzBt8,A hatvanas évek,Tamás Cseh,Esszencia,179040,2007-09-01,1977,high,claude_web,45000,heuristic,2007 Esszencia reissue of the 1977 Levél nővéremnek album track,2026-11-10T13:26:37.426Z
+3FAclTFfvUuQYnEsptbK8w,Back To Black,Amy Winehouse,Back To Black (Deluxe Edition),241293,2006,2006,high,claude,15000,claude,"Original single/album, deluxe edition date used.",2026-11-10T13:26:04.097Z
+3koCCeSaVUyrRo3N2gHrd8,Let's Groove,"Earth, Wind & Fire",Raise!,339018,1981-11-14,1981,high,claude,30000,claude,Original album track.,2026-11-10T13:26:04.097Z
+2cNjgoSh1TBHFQIhfzRJUE,Go,The Chemical Brothers; Q-Tip,Born In The Echoes,260696,2015-07-17,2015,high,claude,45000,claude,Original album track.,2026-11-10T13:26:04.097Z
+3hWs7E6ZvfeZgxScTS20mV,Hiperkarma,HIPERKARMA,Hiperkarma,215560,2006-01-01,2006,medium,claude,45000,heuristic,Self-titled album release.,2026-11-10T13:26:04.097Z
+6OrXMm2Ml4caLuU8D3czwU,Splash A Little Water On It,Jane's Addiction,The Great Escape Artist,313773,2011-01-01,2011,high,claude,30000,claude,Original album track.,2026-11-10T13:26:04.097Z
+27SdWb2rFzO6GWiYDBTD9j,Cheap Thrills,Sia,This Is Acting,211666,2016-01-29,2016,high,claude,30000,claude,Original single/album release.,2026-11-10T13:26:04.097Z
+7j31rVgGX9Q2blT92VBEA0,Teenagers,My Chemical Romance,The Black Parade,161920,2006-10-20,2006,high,claude,50000,claude,Original 2006 album track.,2026-11-10T13:41:46.730Z
+4iz9lGMjU1lXS51oPmUmTe,Homecoming,Kanye West; Chris Martin,Graduation,203493,2007-09-11,2007,high,claude,45000,claude,Original 2007 album track.,2026-11-10T13:41:46.730Z
+3HRQtRUYnnuZY7fE900XtJ,Don't Stop Believin',Journey,80s 100 Hits,248200,2010-03-01,1981,high,claude,62000,claude,"Original 1981 single, compilation date not original.",2026-11-10T13:41:46.730Z
+1ko2lVN0vKGUl9zrU0qSlT,Just the Two of Us (feat. Bill Withers),"Grover Washington, Jr.; Bill Withers",Anthology,438493,2008-05-27,1980,high,claude,30000,claude,"Original 1980 single, compilation date not original.",2026-11-10T13:41:46.730Z
+4cIPLtg1avt2Jm3ne9S1zy,Killer Queen - Remastered 2011,Queen,Sheer Heart Attack (Deluxe Edition 2011 Remaster),179600,1974-11-08,1974,high,claude,35000,claude,2011 remaster of 1974 original.,2026-11-10T13:41:46.730Z
+3F9ByoUqu31xU0I3G5xfVg,Meet Me Halfway,Black Eyed Peas,THE E.N.D. (THE ENERGY NEVER DIES) [Deluxe Version],284373,2009-01-01,2009,high,claude,55000,claude,Original 2009 single/album track.,2026-11-10T13:41:46.730Z
+4jDmJ51x1o9NZB5Nxxc7gY,Careless Whisper,George Michael,Ladies And Gentlemen... The Best Of George Michael,300106,1998-11-09,1984,high,claude,45000,claude,"Original 1984 single, compilation date not original.",2026-11-10T13:41:46.730Z
+22UDw8rSfLbUsaAGTXQ4Z8,American Boy,Estelle; Kanye West,Shine,284733,2008-03-28,2008,high,claude,35000,claude,Original 2008 single/album track.,2026-11-10T13:41:46.730Z
+4NtX6H8aZPl5PHDMqIob0N,Könnyű,Analog Balaton,LENT,314024,2021-11-12,2021,medium,claude,45000,heuristic,"Album track, likely original release.",2026-11-10T14:22:42.498Z
+3OxakQ2j0fH1B0mhQBGNo3,Rendőrmunka,Bëlga,Disco!,265155,2015-12-15,2015,medium,claude,45000,heuristic,Original album release.,2026-11-10T14:22:42.498Z
+5EoUrD1hPjDhl9dBnIFJMU,Rendszerváltás 1989,Bëlga,Csumpa,307692,2017-06-12,2017,medium,claude,45000,heuristic,Original album release.,2026-11-10T14:22:42.498Z
+2e0mqB3k9lYCLBVsncHiIL,Suttogó dal,Tamás Cseh,Mélyrepülés,194306,2000-11-01,2000,medium,claude,45000,heuristic,Original album release.,2026-11-10T14:22:42.498Z
+1ZCNdktzp1jXQtuQdS0yek,Il mondo,Jimmy Fontana,Jimmy Fontana,167093,2001-03-14,1965,high,claude,40000,claude,"Original Italian single, compilation reissue in 2001.",2026-11-10T14:22:42.498Z
+20jYtEun4dUdYZ9foaOC48,My Humps,Black Eyed Peas,Monkey Business,326960,2005-05-25,2005,high,claude,48000,claude,Hit chorus starts early.,2026-11-10T14:22:42.498Z
+5cqaG09jwHAyDURuZXViwC,Auburn and Ivory,Beach House,Beach House,270026,2006-10-03,2006,medium,claude,45000,heuristic,Debut album track.,2026-11-10T14:22:42.498Z
+59o6ojGNGJOYiVJSzC6Lsa,Memories (feat. Kid Cudi) - 2021 Remix,David Guetta; Kid Cudi,Memories (feat. Kid Cudi) [2021 Remix],162992,2021-01-08,2017,high,claude,30000,claude,"Original 2017 single, 2021 remix version here.",2026-11-10T14:22:42.498Z
+2gam98EZKrF9XuOkU13ApN,Promiscuous,Nelly Furtado; Timbaland,Loose,242293,2006-01-01,2006,high,claude,45000,claude,Hit single from Loose.,2026-11-10T14:22:42.498Z
+6M2EVaf2a9qhnY04CVvO95,Devil on My Shoulder,Billy Talent,Billy Talent III,229533,2009-06-30,2009,high,claude,40000,claude,Single from Billy Talent III,2026-11-10T14:22:49.272Z
+3LtpKP5abr2qqjunvjlX5i,Doja,Central Cee,Doja,97392,2022-07-21,2022,high,claude,20000,claude,Original single release,2026-11-10T14:22:49.273Z
+267nfLfaSSDa9ivHncHynh,Breathe,Olly Alexander (Years & Years),Take Shelter,233228,2014-01-01,2014,medium,claude,45000,heuristic,Early Years & Years solo single,2026-11-10T14:22:49.273Z
+6OciU5g0hekPBP9MqbCKFs,Marianne,Fontaines D.C.,Dopamine Chamber,225645,2026-10-16,2026,high,claude_web,45000,heuristic,"Lead single from Dopamine Chamber, released 2026.",2026-11-10T14:23:05.030Z
+4v7PjrwBcUgawTCLdP6FVM,Budapest,Tamás Cseh; János Másik; Géza Bereményi,Cseh Tamás és Bereményi Géza,211626,1990-02-01,1990,medium,claude,45000,heuristic,Hungarian classic album track,2026-11-10T14:22:49.273Z
+5NRpxJxtR6JkUhQS4F0um6,Emergence,Sleep Token,Emergence,386253,2025-03-13,2025,high,claude,45000,heuristic,New single,2026-11-10T14:22:49.273Z
+6C9cnREbmOCu0v8RxTkbSi,Love Loosens Limbs,Tom Rosenthal,Love Loosens Limbs,164734,2019-06-14,2019,high,claude,30000,claude,Original single,2026-11-10T14:22:49.273Z
+2R7858bg0GHuBBxjTyOL7N,Careless Whisper,George Michael,The Final,302600,1986-11-25,1984,high,claude,40000,claude,"Original 1984 single, compilation release here",2026-11-10T14:22:49.273Z
+6RoqzjspmOYJodPtoDw19C,Wish Upon A Dog Star,Perry Farrell; Satellite Party,The Glitz; The Glamour,283973,2021-01-22,2007,medium,claude,45000,heuristic,Original Satellite Party album release year,2026-11-10T14:22:49.273Z
+2goLsvvODILDzeeiT4dAoR,Believe,Cher,Believe,239026,1998,1998,high,claude,45000,claude,Original single/album release,2026-11-10T14:22:49.273Z
+53iuhJlwXhSER5J2IYYv1W,The Fate of Ophelia,Taylor Swift,The Life of a Showgirl,226073,2025-10-03,2025,high,claude,40000,claude,New release,2026-11-10T14:22:49.273Z
+4CeeEOM32jQcH3eN9Q2dGj,Smells Like Teen Spirit,Nirvana,Nevermind (Remastered),301920,1991-09-26,1991,high,claude,60000,claude,"Original Nevermind release, remastered reissue here",2026-11-10T14:22:49.273Z
+2Y8OTlI2muZTiFASMRONpJ,Sweet Dreams - Are Made of This,Sound Of Legend,Sweet Dreams (Are Made of This),150476,2019-12-06,2019,high,claude,30000,claude,"Cover version, distinct new recording",2026-11-10T14:22:49.273Z
+0hKF8N8aflF1uDzEEnPr2j,Life Is A Highway,Tom Cochrane,Mad Mad World,266560,1992,1991,high,claude,45000,claude,Original single release predates album date,2026-11-10T14:22:49.273Z
+25FTMokYEbEWHEdss5JLZS,Teenage Dirtbag,Wheatus,Wheatus,241666,1999-02-15,2000,high,claude,45000,claude,"Single re-released and charted in 2000, originally 1999 self-release",2026-11-10T14:22:49.273Z
+5qqabIl2vWzo9ApSC317sa,Wonderwall - Remastered,Oasis,(What's The Story) Morning Glory? [Remastered],258773,1995-10-02,1995,high,claude,45000,claude,"Original 1995 release, remastered version here",2026-11-10T14:22:49.273Z
+50LWyhzchrvF5GedOmBKwD,Csepereg Az Eső,Rózsa Ignác,"Gyűjteményes Válogatás, Vol. 1",246800,2009-07-01,2004,low,claude_web,45000,heuristic,Original album 'Rossza Vagyok A Világnak' appears to date to 2004; this release is a later compilation.,2026-11-10T14:23:09.952Z
+0d28khcov6AiegSCpG5TuT,Feel Good Inc.,Gorillaz; De La Soul,Demon Days,222640,2005-05-23,2005,high,claude,60000,claude,Original Demon Days single/album,2026-11-10T14:22:49.273Z
+4Sd5tbNP4q8wS64abqwfkN,Thinking of a Place,The War On Drugs,A Deeper Understanding,670666,2017-08-25,2017,high,claude,45000,heuristic,Original album release,2026-11-10T14:22:49.273Z
+4dG6lBhXu3pKCd467Ah8j9,"This Jesus Must Die - From ""Jesus Christ Superstar"" Soundtrack",Bob Bingham; Kurt Yaghjian,Jesus Christ Superstar (Original Motion Picture Soundtrack),226626,1973-01-01,1973,high,claude,45000,heuristic,Original soundtrack release,2026-11-10T14:22:49.273Z

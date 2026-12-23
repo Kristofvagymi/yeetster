@@ -40,6 +40,21 @@ describe("CSV round trip", () => {
     expect(bad).toEqual(["3:invalid year \"not-a-year\""]);
   });
 
+  it("keeps the cover URL, and leaves it out when the column is empty", () => {
+    const cover = "https://i.scdn.co/image/abc";
+    expect(parseRecords(serializeRecords([record({ coverUrl: cover })]))[0].coverUrl).toBe(cover);
+    expect(parseRecords(serializeRecords([record()]))[0]).not.toHaveProperty("coverUrl");
+  });
+
+  it("reads a file written before the cover_url column existed", () => {
+    const csv =
+      "track_id,title,artists,album,duration_ms,spotify_release_date,year,year_confidence,year_source,start_ms,start_source,notes,updated_at\n" +
+      "t1,Song,A,Album,200000,1999,1999,high,claude,45000,heuristic,,2026-09-19T10:00:00.000Z\n";
+    const [parsed] = parseRecords(csv);
+    expect(parsed.year).toBe(1999);
+    expect(parsed).not.toHaveProperty("coverUrl");
+  });
+
   it("returns nothing for an empty file", () => {
     expect(parseRecords("")).toEqual([]);
     expect(parseRecords("\n")).toEqual([]);
@@ -82,6 +97,32 @@ describe("SongCache", () => {
     const merged2 = cache.upsertFromEnrichment(record({ startMs: 5_000 }));
     expect(merged2.startMs).toBe(30_000);
     expect(merged2.startSource).toBe("manual");
+  });
+
+  it("keeps a known cover when enrichment brings none, and takes a new one when it does", () => {
+    const cache = new SongCache(file, 0);
+    cache.upsertFromEnrichment(record({ coverUrl: "old" }));
+    expect(cache.upsertFromEnrichment(record({ year: 1976 })).coverUrl).toBe("old");
+    expect(cache.upsertFromEnrichment(record({ coverUrl: "new" })).coverUrl).toBe("new");
+  });
+
+  it("backfills covers of cached songs only, without touching updated_at", () => {
+    const cache = new SongCache(file, 0);
+    cache.upsertFromEnrichment(record());
+    const changed = cache.backfillCovers([
+      { trackId: record().trackId, coverUrl: "cover" },
+      { trackId: "not-cached", coverUrl: "other" },
+      { trackId: record().trackId }, // no cover from Spotify: nothing to learn
+    ]);
+    expect(changed).toBe(1);
+    expect(cache.has("not-cached")).toBe(false);
+    expect(cache.get(record().trackId)).toEqual({ ...record(), coverUrl: "cover" });
+    expect(cache.backfillCovers([{ trackId: record().trackId, coverUrl: "cover" }])).toBe(0);
+
+    cache.flush();
+    const again = new SongCache(file, 0);
+    again.load();
+    expect(again.get(record().trackId)?.coverUrl).toBe("cover");
   });
 
   it("override returns undefined for unknown songs", () => {

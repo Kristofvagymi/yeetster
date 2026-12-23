@@ -26,7 +26,7 @@ npm install
 npm run dev              # server on http://127.0.0.1:8888, web app on http://127.0.0.1:5173
 ```
 
-Open **http://127.0.0.1:5173** (not `localhost`), connect Spotify, paste a playlist link, prepare the songs, add teams, play.
+Open **http://127.0.0.1:5173** (not `localhost`), connect Spotify, paste a playlist link, prepare the songs, add teams, play. Once a few playlists are in the song library, **Yeetbox** on the same screen shuffles all of them together - no playlist needed.
 
 Production-style single port: `npm run build` then `npm start` and open http://127.0.0.1:8888.
 

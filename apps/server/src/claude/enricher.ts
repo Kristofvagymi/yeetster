@@ -176,6 +176,7 @@ export function toSongRecord(track: PlaylistTrack, result: TrackEnrichment, sour
     startSource: startFromModel !== null ? "claude" : "heuristic",
     notes: result.notes.slice(0, 200),
     updatedAt: new Date().toISOString(),
+    ...(track.coverUrl ? { coverUrl: track.coverUrl } : {}),
   };
 }
 
@@ -194,6 +195,7 @@ export function fallbackRecord(track: PlaylistTrack, reason: string): SongRecord
     startSource: "heuristic",
     notes: `Unverified: ${reason}`.slice(0, 200),
     updatedAt: new Date().toISOString(),
+    ...(track.coverUrl ? { coverUrl: track.coverUrl } : {}),
   };
 }
 

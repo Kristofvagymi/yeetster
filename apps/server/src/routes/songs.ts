@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { PlaylistSummary, PlaylistTrack, SongRecord } from "@yeetster/shared";
+import type { LibraryDeck, PlaylistSummary, PlaylistTrack, SongRecord } from "@yeetster/shared";
 import type { AppContext } from "../context.js";
 import { ApiError } from "../lib/errors.js";
+import { joinSong } from "./playlists.js";
 
 const LIBRARY_PLAYLIST_ID = "library";
 
@@ -15,8 +16,11 @@ const OverrideBody = z
 
 const ReenrichBody = z.object({ trackIds: z.array(z.string().min(1)).min(1).max(500) });
 
-/** A cached row carries enough Spotify facts to be re-sent to Claude without a playlist. */
-function recordToTrack(r: SongRecord): PlaylistTrack {
+/**
+ * A cached row carries enough Spotify facts to be re-sent to Claude or played without a playlist.
+ * Only `albumType` is unknown; it is a hint for Claude, so "album" is a harmless default.
+ */
+export function recordToTrack(r: SongRecord): PlaylistTrack {
   return {
     trackId: r.trackId,
     uri: `spotify:track:${r.trackId}`,
@@ -27,7 +31,18 @@ function recordToTrack(r: SongRecord): PlaylistTrack {
     spotifyReleaseDate: r.spotifyReleaseDate,
     spotifyReleaseYear: Number.parseInt(r.spotifyReleaseDate.slice(0, 4), 10) || r.year,
     durationMs: r.durationMs,
+    ...(r.coverUrl ? { coverUrl: r.coverUrl } : {}),
   };
+}
+
+/** Yeetbox: every library song with a verified year; unverified (`spotify_fallback`) ones are only counted. */
+export function buildLibraryDeck(records: Iterable<SongRecord>): LibraryDeck {
+  const deck: LibraryDeck = { songs: [], unverified: 0 };
+  for (const r of records) {
+    if (r.yearSource === "spotify_fallback") deck.unverified += 1;
+    else deck.songs.push(joinSong(recordToTrack(r), r));
+  }
+  return deck;
 }
 
 export function songsRouter(ctx: AppContext): Router {
@@ -36,6 +51,10 @@ export function songsRouter(ctx: AppContext): Router {
   router.get("/", (_req, res) => {
     const all = ctx.cache.all().sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
     res.json(all);
+  });
+
+  router.get("/deck", (_req, res) => {
+    res.json(buildLibraryDeck(ctx.cache.all()));
   });
 
   router.patch("/:trackId", (req, res) => {

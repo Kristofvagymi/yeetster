@@ -99,6 +99,17 @@ Which year is "the year" **(assumed)**:
 
 Rationale: this is what a Hitster card would print, and it is what players intuitively argue about ("this song is from the 80s!").
 
+### 4.3a Instead of 4.2-4.3: Yeetbox **(decided 2026-12-23)**
+
+**Yeetbox** is a game mode that skips the playlist and shuffles every song already in the song library (section 7), so a host who has prepared a few playlists can play all of them mixed together.
+
+1. The playlist screen offers it below the playlist box, with the number of songs it would use. There is nothing to prepare: every library song already has a year and a start.
+2. Songs with an **unverified** year (Spotify fallback) are **left out** and only counted ("12 with unverified years left out"). Fixing one in the library, or re-checking it, brings it back into Yeetbox.
+3. An empty library (or one where every song is unverified) cannot start Yeetbox; the screen says why.
+4. From here it continues with 4.4. The deck is the whole verified library, shuffled at game start like any deck; "Play again" reshuffles the same songs.
+5. Album covers show only for songs whose playlist was loaded since covers started being remembered (section 7); the rest play without art.
+6. Library songs are not re-checked against Spotify before the game, so a track that has since become unavailable fails to play. The host rerolls it (5.5).
+
 ### 4.4 Set up teams
 
 1. Host adds 1 to 8 teams **(assumed range)**, names them (default "Team 1", "Team 2", ...) and each gets an auto-assigned colour. One team is allowed for solo practice; two or more for a real game.
@@ -253,6 +264,8 @@ The song library is the persistent memory of the app.
 | Manual wins | A manually corrected year or start is never changed by automatic lookups |
 | Re-verify | The host can trigger a fresh lookup for all unverified songs from the library page |
 | Editing | The library page lists every song with year, confidence, source, start position (seconds) and note. Year and start are editable inline |
+| Covers | Each entry remembers its album cover, refreshed every time a playlist containing the song is loaded. Entries created before covers were remembered (2026-12-23) get theirs the next time their playlist is loaded. This is not an edit: it does not change the "updated" time |
+| Yeetbox | The library doubles as a deck: Yeetbox (4.3a) plays every entry whose year is not unverified |
 | Portability | The library is a single CSV file; it can be backed up, shared with a friend, or edited in a spreadsheet while the app is stopped |
 
 ---
@@ -273,7 +286,7 @@ The song library is the persistent memory of the app.
 - Multiple devices (each team on their own phone).
 - Saving or resuming games; player accounts; statistics across games.
 - Using the host's Spotify account on behalf of other people or sharing the app over the network.
-- Songs from anything other than a Spotify playlist (albums, artist pages, search).
+- Songs from anything other than a Spotify playlist or the song library (Yeetbox) - no albums, artist pages or search.
 - Precise, beat-accurate signature starts. The start position is a best guess plus a manual override.
 
 ---

@@ -24,12 +24,16 @@ const EnrichBody = z.object({ force: z.array(z.string()).optional() }).optional(
 export function playlistsRouter(ctx: AppContext): Router {
   const router = Router();
 
-  async function loadPlaylist(id: string): Promise<PlaylistSummary> {
-    const cached = ctx.playlists.get(id);
-    if (cached) return cached;
+  /** Fetches from Spotify, keeps the copy for /songs and /enrich, and refreshes library covers. */
+  async function fetchAndRemember(id: string): Promise<PlaylistSummary> {
     const summary = await fetchPlaylist(id);
     ctx.playlists.set(id, summary);
+    ctx.cache.backfillCovers(summary.playable);
     return summary;
+  }
+
+  async function loadPlaylist(id: string): Promise<PlaylistSummary> {
+    return ctx.playlists.get(id) ?? fetchAndRemember(id);
   }
 
   router.get("/resolve", (req, res) => {
@@ -46,9 +50,7 @@ export function playlistsRouter(ctx: AppContext): Router {
     if (!parsePlaylistInput(id)) throw new ApiError(400, "INVALID_INPUT", "Invalid playlist ID.");
     // Always refresh from Spotify when the user explicitly loads a playlist; the in-memory copy
     // exists for the follow-up /songs and /enrich calls.
-    const summary = await fetchPlaylist(id);
-    ctx.playlists.set(id, summary);
-    res.json(summary);
+    res.json(await fetchAndRemember(id));
   });
 
   router.post("/:id/enrich", async (req, res) => {
