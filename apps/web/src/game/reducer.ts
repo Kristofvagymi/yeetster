@@ -19,6 +19,8 @@ export type GameAction =
   /** Draw a different song and keep the turn (song heard last game, or it will not play). */
   | { type: "REROLL" }
   | { type: "NEXT_TEAM" }
+  /** Host stops a running game: straight to the final standings, no winner. */
+  | { type: "END_GAME" }
   | { type: "NEW_GAME" }
   | { type: "UPDATE_TEAM"; teamId: string; name?: string; color?: string }
   /** A library edit: updates the song pool, the deck and the current unrevealed card - never placed cards. */
@@ -27,7 +29,7 @@ export type GameAction =
 export const initialGameState: GameState = {
   phase: "setup",
   stage: "normal",
-  config: { targetCards: 10, rerollsPerTeam: null, autoplayNext: false },
+  config: { targetCards: 10, rerollsPerTeam: null, autoplayNext: true },
   teams: [],
   activeTeamIndex: 0,
   deck: [],
@@ -118,7 +120,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialGameState,
         phase: "listening",
         stage: "normal",
-        config: { targetCards: action.targetCards, rerollsPerTeam: rerolls, autoplayNext: action.autoplayNext ?? false },
+        config: { targetCards: action.targetCards, rerollsPerTeam: rerolls, autoplayNext: action.autoplayNext ?? true },
         teams,
         activeTeamIndex: 0,
         deck,
@@ -269,6 +271,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return drawTurn({ ...state, activeTeamIndex: resolution.nextTeamIndex, turn: null });
     }
 
+    case "END_GAME": {
+      if (state.phase !== "listening" && state.phase !== "locked" && state.phase !== "revealed") return state;
+      // Only cards already fixed count: a card still being placed or mid-reveal is simply dropped.
+      return {
+        ...state,
+        phase: "finished",
+        turn: null,
+        endedEarly: true,
+        log: log(state, "", "The game was ended early - final standings.", "info"),
+      };
+    }
+
     case "NEW_GAME":
       return {
         ...state,
@@ -279,6 +293,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         discard: [],
         turn: null,
         winnerTeamId: undefined,
+        endedEarly: undefined,
         tiebreakerRound: 0,
         announcement: null,
         log: [],

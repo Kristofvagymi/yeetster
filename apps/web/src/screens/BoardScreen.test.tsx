@@ -101,8 +101,8 @@ describe("BoardScreen", () => {
     });
   }
 
-  it("stops the music on Next team when autoplay is off (the default)", async () => {
-    render(<Harness />);
+  it("stops the music on Next team when autoplay is switched off", async () => {
+    render(<Harness autoplayNext={false} />);
     await placeAndReveal(1); // Alpha: 1995 after 1990
     fireEvent.click(screen.getByRole("button", { name: /^next team$/i }));
     expect(fakePlayer.pause).toHaveBeenCalledTimes(1);

@@ -228,17 +228,17 @@ describe("gameReducer - a full turn cycle", () => {
     expect(start().teams[0].rerollsLeft).toBeNull(); // default is unlimited
   });
 
-  it("keeps autoplay in the config, off unless asked for", () => {
-    expect(start().config.autoplayNext).toBe(false);
+  it("keeps autoplay in the config, on unless switched off", () => {
+    expect(start().config.autoplayNext).toBe(true);
     const s = gameReducer(initialGameState, {
       type: "START_GAME",
       songs,
       teams: [{ name: "A", color: "#f00" }],
       targetCards: 3,
-      autoplayNext: true,
+      autoplayNext: false,
       rng: noShuffle,
     });
-    expect(s.config.autoplayNext).toBe(true);
+    expect(s.config.autoplayNext).toBe(false);
   });
 
   it("ends by deck exhaustion with shared ranks", () => {
@@ -256,6 +256,40 @@ describe("gameReducer - a full turn cycle", () => {
     expect(s.phase).toBe("finished");
     expect(s.winnerTeamId).toBeUndefined();
     expect(rankTeams(s.teams).map((r) => r.rank)).toEqual([1, 1]);
+  });
+
+  it("END_GAME finishes with the fixed cards only and no winner, from any in-game phase", () => {
+    let s = start();
+    s = gameReducer(s, { type: "MOVE_CARD", slotIndex: 1 });
+    s = gameReducer(s, { type: "LOCK" });
+    s = gameReducer(s, { type: "REVEAL_DONE" }); // A: 1990, 1995
+    const ended = gameReducer(s, { type: "END_GAME" });
+    expect(ended.phase).toBe("finished");
+    expect(ended.endedEarly).toBe(true);
+    expect(ended.winnerTeamId).toBeUndefined();
+    expect(ended.turn).toBeNull();
+    expect(rankTeams(ended.teams).map((r) => [r.team.name, r.cards])).toEqual([
+      ["A", 2],
+      ["B", 1],
+    ]);
+
+    // Mid-placement and mid-reveal: the unrevealed card does not count.
+    let listening = gameReducer(s, { type: "NEXT_TEAM" });
+    listening = gameReducer(listening, { type: "MOVE_CARD", slotIndex: 0 });
+    expect(gameReducer(listening, { type: "END_GAME" }).teams[1].timeline).toHaveLength(1);
+    const locked = gameReducer(listening, { type: "LOCK" });
+    expect(locked.phase).toBe("locked");
+    expect(gameReducer(locked, { type: "END_GAME" }).teams[1].timeline).toHaveLength(1);
+  });
+
+  it("END_GAME is a no-op outside a running game, and the flag does not outlive the game", () => {
+    expect(gameReducer(initialGameState, { type: "END_GAME" })).toBe(initialGameState);
+    const ended = gameReducer(start(), { type: "END_GAME" });
+    expect(gameReducer(ended, { type: "END_GAME" })).toBe(ended);
+    expect(gameReducer(ended, { type: "NEW_GAME" }).endedEarly).toBeUndefined();
+    const again = gameReducer(ended, { type: "START_GAME", songs, teams: ended.lastTeams, ...ended.config, rng: noShuffle });
+    expect(again.phase).toBe("listening");
+    expect(again.endedEarly).toBeUndefined();
   });
 });
 

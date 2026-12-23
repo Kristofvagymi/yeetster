@@ -1,5 +1,5 @@
 import type { AuthStatus } from "@yeetster/shared";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "./ui";
 
 export function AppShell({
@@ -8,6 +8,7 @@ export function AppShell({
   onLibrary,
   onLogout,
   onHome,
+  onEndGame,
   children,
 }: {
   status: AuthStatus | null;
@@ -15,6 +16,8 @@ export function AppShell({
   onLibrary: () => void;
   onLogout: () => void;
   onHome: () => void;
+  /** Set only while a game is on the board; shows the "End game" button. */
+  onEndGame?: () => void;
   children: ReactNode;
 }) {
   return (
@@ -27,6 +30,7 @@ export function AppShell({
           </button>
           {subtitle && <span className="truncate text-sm text-neutral-400">{subtitle}</span>}
           <div className="ml-auto flex items-center gap-2">
+            {onEndGame && <EndGameButton onConfirm={onEndGame} />}
             <Button variant="ghost" size="sm" onClick={onLibrary}>
               Song library
             </Button>
@@ -44,6 +48,29 @@ export function AppShell({
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+    </div>
+  );
+}
+
+/** Ending a game cannot be undone, so it takes a second click. */
+function EndGameButton({ onConfirm }: { onConfirm: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(true)} title="Stop this game and show the standings">
+        🏁 End game
+      </Button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 py-0.5 pl-2.5 pr-0.5">
+      <span className="text-xs text-rose-100">End this game?</span>
+      <Button variant="danger" size="sm" onClick={onConfirm} autoFocus>
+        Yes, end it
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+        Cancel
+      </Button>
     </div>
   );
 }

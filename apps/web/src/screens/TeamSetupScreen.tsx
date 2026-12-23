@@ -46,7 +46,7 @@ export function TeamSetupScreen({
   );
   const [lastValidTarget, setLastValidTarget] = useState(() => parseTarget(targetText) ?? DEFAULT_TARGET_CARDS);
   const [rerolls, setRerolls] = useState<number | null>(null);
-  const [autoplayNext, setAutoplayNext] = useState(false);
+  const [autoplayNext, setAutoplayNext] = useState(true);
 
   const target = parseTarget(targetText);
   const minDeck = minimumDeckSize(teams.length);

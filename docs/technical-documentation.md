@@ -567,9 +567,9 @@ Errors use `{ error: { code, message, details? } }` with codes such as `NOT_LOGG
 
 1. **Login** - "Connect Spotify" button; after callback shows display name and Premium status. Blocks with a message if not Premium.
 2. **Load playlist** - paste box, resolve, show playlist name/cover/track count, "Prepare songs" starts enrichment; progress bar with pass-1 / pass-2 counters and a summary (playable, skipped, unverified). Below it, after an "or", the **Yeetbox** panel (`YeetboxPanel`): it loads `GET /songs/deck` on mount to show the counts, and loads it again on "Play Yeetbox" so a library re-check that has finished in the meantime is included. It is disabled while a playlist is being prepared or when the deck would be empty.
-3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), rerolls per team, the "Autoplay next song" switch (default off), warning if the deck is small (see business rules). "Start game". The header line names the song source (`SongSource` in `songSource.ts`: a playlist name or Yeetbox); "Change songs" goes back to screen 2.
-4. **Board** - all team timelines stacked vertically, active team highlighted; the current mystery card with player controls; Lock button; reveal overlay; "Next team". Scoreboard in the header.
-5. **Game over** - ranking, "Play again (same songs)" and "Change songs".
+3. **Team setup** - add/remove/rename teams (1-8), pick colour (auto-assigned), set target cards (default 10), rerolls per team, the "Autoplay next song" switch (default on), warning if the deck is small (see business rules). "Start game". The header line names the song source (`SongSource` in `songSource.ts`: a playlist name or Yeetbox); "Change songs" goes back to screen 2.
+4. **Board** - all team timelines stacked vertically, active team highlighted; the current mystery card with player controls; Lock button; reveal overlay; "Next team". Scoreboard in the header. While the board is showing, the header (`AppShell`, via its optional `onEndGame` prop) also has "End game": a second click confirms it, then `App` pauses the player and dispatches `END_GAME`.
+5. **Game over** - ranking, "Play again (same songs)" and "Change songs". After `END_GAME` (`endedEarly`) it is headed "Game over" with no winner.
 6. **Library** - table of cached songs with inline editing of year and start (seconds), filters for source/confidence, "Re-enrich unverified".
 
 ### 10.2 State
@@ -590,6 +590,9 @@ stateDiagram-v2
   revealed --> listening: nextTeam (round over, tie at top -> tiebreaker round, others eliminated)
   revealed --> finished: nextTeam (round over, single leader)
   revealed --> finished: nextTeam (deck empty)
+  listening --> finished: endGame (header button, endedEarly)
+  locked --> finished: endGame
+  revealed --> finished: endGame
   finished --> setup: newGame
 ```
 
@@ -616,6 +619,7 @@ interface GameState {
   discard: Song[];
   turn: Turn | null;
   winnerTeamId?: string;
+  endedEarly?: boolean;       // finished via END_GAME (host pressed "End game")
 }
 ```
 

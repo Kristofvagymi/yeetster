@@ -20,12 +20,14 @@ export function GameOverScreen({
   return (
     <div className="flex flex-col gap-6">
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
-        <div className="text-6xl">{winner ? "🏆" : "🎶"}</div>
+        <div className="text-6xl">{winner ? "🏆" : state.endedEarly ? "🏁" : "🎶"}</div>
         <h2 className="mt-2 text-4xl font-black">
           {winner ? (
             <>
               <span style={{ color: winner.color }}>{winner.name}</span> wins!
             </>
+          ) : state.endedEarly ? (
+            "Game over"
           ) : (
             "The deck is empty"
           )}
@@ -35,7 +37,9 @@ export function GameOverScreen({
             ? state.tiebreakerRound > 0
               ? `Won the sudden-death tiebreaker after ${state.tiebreakerRound} round${state.tiebreakerRound === 1 ? "" : "s"} with ${winner.timeline.length} cards.`
               : `First to ${state.config.targetCards} cards.`
-            : "The deck ran out - final standings by cards collected."}
+            : state.endedEarly
+              ? "The game was ended early - standings by cards collected so far."
+              : "The deck ran out - final standings by cards collected."}
         </p>
       </motion.div>
 

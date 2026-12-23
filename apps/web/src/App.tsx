@@ -93,6 +93,11 @@ export default function App() {
     dispatch({ type: "START_GAME", songs: game.songs, teams: game.lastTeams, ...game.config });
   };
 
+  const endGame = () => {
+    void player.pause().catch(() => undefined);
+    dispatch({ type: "END_GAME" });
+  };
+
   const changeSongs = () => {
     dispatch({ type: "NEW_GAME" });
     setSongs(null);
@@ -164,6 +169,7 @@ export default function App() {
   }
 
   const shellVisible = status?.loggedIn && status.isPremium;
+  const boardVisible = !libraryOpen && (game.phase === "listening" || game.phase === "locked" || game.phase === "revealed");
 
   return (
     <>
@@ -174,6 +180,7 @@ export default function App() {
           onLibrary={() => setLibraryOpen(true)}
           onLogout={() => void logout()}
           onHome={() => setLibraryOpen(false)}
+          onEndGame={boardVisible ? endGame : undefined}
         >
           {content}
         </AppShell>

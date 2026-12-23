@@ -72,6 +72,8 @@ export interface GameState {
   discard: Song[];
   turn: Turn | null;
   winnerTeamId?: string;
+  /** The host pressed "End game": finished with the standings as they were, no winner. */
+  endedEarly?: boolean;
   /** Which tiebreaker round is being played (0 = none yet). */
   tiebreakerRound: number;
   announcement: Announcement | null;

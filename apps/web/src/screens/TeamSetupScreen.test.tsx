@@ -25,18 +25,18 @@ function renderScreen() {
 describe("TeamSetupScreen - autoplay", () => {
   afterEach(cleanup);
 
-  it("is off by default", () => {
+  it("is on by default", () => {
     const { onStart, autoplay, start } = renderScreen();
-    expect(autoplay().getAttribute("aria-checked")).toBe("false");
-    start();
-    expect(onStart).toHaveBeenCalledWith(expect.any(Array), { targetCards: 10, rerollsPerTeam: null, autoplayNext: false });
-  });
-
-  it("starts the game with autoplay once switched on", () => {
-    const { onStart, autoplay, start } = renderScreen();
-    fireEvent.click(autoplay());
     expect(autoplay().getAttribute("aria-checked")).toBe("true");
     start();
-    expect(onStart.mock.calls[0][1]).toMatchObject({ autoplayNext: true });
+    expect(onStart).toHaveBeenCalledWith(expect.any(Array), { targetCards: 10, rerollsPerTeam: null, autoplayNext: true });
+  });
+
+  it("starts the game without autoplay once switched off", () => {
+    const { onStart, autoplay, start } = renderScreen();
+    fireEvent.click(autoplay());
+    expect(autoplay().getAttribute("aria-checked")).toBe("false");
+    start();
+    expect(onStart.mock.calls[0][1]).toMatchObject({ autoplayNext: false });
   });
 });
